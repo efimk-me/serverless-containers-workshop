@@ -1,0 +1,20 @@
+{
+  "name": "Serverless & Containers Workshop",
+  "image": "mcr.microsoft.com/devcontainers/python:3.12",
+  "features": {
+    "ghcr.io/devcontainers/features/aws-cli:1": {},
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+  },
+  "containerEnv": {
+    "AWS_REGION": "eu-central-1",
+    "AWS_DEFAULT_REGION": "eu-central-1",
+    "SAM_CLI_TELEMETRY": "0"
+  },
+  "postCreateCommand": "pip install --quiet aws-sam-cli pytest moto[dynamodb,events] && echo 'Ready. Next: aws login --remote, then scripts/check-env.sh'",
+  "customizations": {
+    "vscode": {
+      "extensions": ["amazonwebservices.aws-toolkit-vscode", "ms-python.python"]
+    }
+  },
+  "hostRequirements": { "cpus": 2 }
+}

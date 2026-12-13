@@ -1,0 +1,183 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  Uptime Monitor — Stage 3: + supporting infra for the Fargate report job (bucket, roles, logs)
+
+Globals:
+  Function:
+    Runtime: python3.12
+    Architectures: [arm64]   # Graviton: ~20% cheaper per GB-second than x86
+    MemorySize: 256          # memory also buys CPU in Lambda
+    Timeout: 10              # API Gateway gives up after 29s anyway
+    Environment:
+      Variables:
+        TABLE_NAME: !Ref SitesTable
+
+Resources:
+  # ---------- Data ----------
+  SitesTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      AttributeDefinitions:
+        - { AttributeName: id, AttributeType: S }
+      KeySchema:
+        - { AttributeName: id, KeyType: HASH }
+      BillingMode: PROVISIONED  # 25 RCU/WCU are in the always-free tier; on-demand is not
+      ProvisionedThroughput:
+        ReadCapacityUnits: 2
+        WriteCapacityUnits: 2
+
+  # ---------- Front door ----------
+  UptimeApi:
+    Type: AWS::Serverless::Api
+    Properties:
+      StageName: v1
+      Auth:
+        ApiKeyRequired: true          # default for every route...
+        UsagePlan:
+          CreateUsagePlan: PER_API    # ...SAM creates the key + usage plan for us
+          Throttle:
+            RateLimit: 5              # requests/second per key
+            BurstLimit: 10
+
+  # ---------- Compute ----------
+  ApiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../src/api
+      Handler: app.handler
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref SitesTable }   # least privilege: this table only
+      Events:
+        Health:
+          Type: Api
+          Properties:
+            RestApiId: !Ref UptimeApi
+            Path: /health
+            Method: GET
+            Auth: { ApiKeyRequired: false }   # public route
+        Slow:
+          Type: Api
+          Properties:
+            RestApiId: !Ref UptimeApi
+            Path: /slow
+            Method: GET
+            Auth: { ApiKeyRequired: false }   # public route (for the concurrency demo)
+        ListSites:
+          Type: Api
+          Properties:
+            RestApiId: !Ref UptimeApi
+            Path: /sites
+            Method: GET
+        AddSite:
+          Type: Api
+          Properties:
+            RestApiId: !Ref UptimeApi
+            Path: /sites
+            Method: POST
+
+  # ===================== NEW IN STAGE 2 =====================
+  CheckerFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../src/checker
+      Handler: app.handler
+      Timeout: 120            # hard ceiling is 900s (15 min) — remember this for stage 3
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref SitesTable }
+        - EventBridgePutEventsPolicy: { EventBusName: default }
+      Events:
+        Every5Minutes:
+          Type: ScheduleV2    # EventBridge Scheduler: time-based trigger
+          Properties:
+            ScheduleExpression: rate(5 minutes)
+            RetryPolicy:
+              MaximumRetryAttempts: 0   # a missed check is fine — the next one is in 5 min
+
+  NotifierFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../src/notifier
+      Handler: app.handler
+      Events:
+        StatusChanged:
+          Type: EventBridgeRule   # event-based trigger: pattern match on the default bus
+          Properties:
+            Pattern:
+              source: [uptime.monitor]
+              detail-type: [SiteDown, SiteRecovered]
+
+  # ===================== NEW IN STAGE 3 =====================
+  # The *runtime* (ECR repo, ECS cluster, task definition, run-task) is done by hand with
+  # the CLI so you see every moving part. The *supporting* infra lives here, in IaC.
+  ReportsBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      LifecycleConfiguration:
+        Rules:
+          - { Id: expire, Status: Enabled, ExpirationInDays: 7 }
+
+  ReportLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub "/ecs/${AWS::StackName}-report"
+      RetentionInDays: 3
+
+  # Role #1 — used by the ECS *agent* to start the task: pull image from ECR, write logs.
+  TaskExecutionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Service: ecs-tasks.amazonaws.com }
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy
+
+  # Role #2 — used by *your code* inside the container: read the table, write the report.
+  TaskRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Service: ecs-tasks.amazonaws.com }
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: report-job
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: [dynamodb:Scan]
+                Resource: !GetAtt SitesTable.Arn
+              - Effect: Allow
+                Action: [s3:PutObject, s3:GetObject]
+                Resource: !Sub "${ReportsBucket.Arn}/*"
+
+Outputs:
+  ApiUrl:
+    Description: Base URL of the API
+    Value: !Sub "https://${UptimeApi}.execute-api.${AWS::Region}.amazonaws.com/v1"
+  ApiKeyId:
+    Description: "Get the value with: aws apigateway get-api-key --include-value --api-key <id>"
+    Value: !Ref UptimeApiApiKey
+  TableName:
+    Value: !Ref SitesTable
+  ApiFunctionName:
+    Value: !Ref ApiFunction
+  CheckerFunctionName:
+    Value: !Ref CheckerFunction
+  NotifierFunctionName:
+    Value: !Ref NotifierFunction
+  ReportsBucketName:
+    Value: !Ref ReportsBucket
+  TaskExecutionRoleArn:
+    Value: !GetAtt TaskExecutionRole.Arn
+  TaskRoleArn:
+    Value: !GetAtt TaskRole.Arn
+  ReportLogGroupName:
+    Value: !Ref ReportLogGroup

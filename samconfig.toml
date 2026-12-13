@@ -1,0 +1,10 @@
+# Shared defaults so every `sam` command in the guide stays short.
+version = 0.1
+
+[default.global.parameters]
+stack_name = "uptime-monitor"
+
+[default.deploy.parameters]
+capabilities = "CAPABILITY_IAM"
+resolve_s3 = true            # SAM creates a bucket for build artifacts
+confirm_changeset = true     # ALWAYS look at what is about to change before it changes

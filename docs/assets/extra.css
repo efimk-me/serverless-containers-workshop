@@ -1,0 +1,16 @@
+@import url("https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=JetBrains+Mono&display=swap");
+:root { --md-text-font: "Heebo"; --md-code-font: "JetBrains Mono"; }
+/* code, diagrams and tables of commands always read left-to-right */
+.md-typeset pre, .md-typeset code, .mermaid, .ltr { direction: ltr; text-align: left; }
+.md-typeset .mermaid { display: flex; justify-content: center; }
+/* ADR boxes */
+.md-typeset .admonition.adr, .md-typeset details.adr { border-color: #7e57c2; }
+.md-typeset .adr > .admonition-title, .md-typeset .adr > summary { background-color: rgba(126,87,194,.1); }
+.md-typeset .adr > .admonition-title::before, .md-typeset .adr > summary::before {
+  background-color: #7e57c2;
+  -webkit-mask-image: var(--md-admonition-icon--abstract); mask-image: var(--md-admonition-icon--abstract);
+}
+.md-typeset .adr table { font-size: .72rem; }
+.time-badge { background:#7e57c2; color:#fff; border-radius:1em; padding:.1em .7em; font-size:.75em; }
+.md-typeset .adr table thead { display: none; }
+.md-typeset .adr table td:first-child { white-space: nowrap; width: 1%; }

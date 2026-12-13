@@ -1,0 +1,89 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  Uptime Monitor — Stage 1: API Gateway (with API key) -> Lambda -> DynamoDB
+
+Globals:
+  Function:
+    Runtime: python3.12
+    Architectures: [arm64]   # Graviton: ~20% cheaper per GB-second than x86
+    MemorySize: 256          # memory also buys CPU in Lambda
+    Timeout: 10              # API Gateway gives up after 29s anyway
+    Environment:
+      Variables:
+        TABLE_NAME: !Ref SitesTable
+
+Resources:
+  # ---------- Data ----------
+  SitesTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      AttributeDefinitions:
+        - { AttributeName: id, AttributeType: S }
+      KeySchema:
+        - { AttributeName: id, KeyType: HASH }
+      BillingMode: PROVISIONED  # 25 RCU/WCU are in the always-free tier; on-demand is not
+      ProvisionedThroughput:
+        ReadCapacityUnits: 2
+        WriteCapacityUnits: 2
+
+  # ---------- Front door ----------
+  UptimeApi:
+    Type: AWS::Serverless::Api
+    Properties:
+      StageName: v1
+      Auth:
+        ApiKeyRequired: true          # default for every route...
+        UsagePlan:
+          CreateUsagePlan: PER_API    # ...SAM creates the key + usage plan for us
+          Throttle:
+            RateLimit: 5              # requests/second per key
+            BurstLimit: 10
+
+  # ---------- Compute ----------
+  ApiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../src/api
+      Handler: app.handler
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref SitesTable }   # least privilege: this table only
+      Events:
+        Health:
+          Type: Api
+          Properties:
+            RestApiId: !Ref UptimeApi
+            Path: /health
+            Method: GET
+            Auth: { ApiKeyRequired: false }   # public route
+        Slow:
+          Type: Api
+          Properties:
+            RestApiId: !Ref UptimeApi
+            Path: /slow
+            Method: GET
+            Auth: { ApiKeyRequired: false }   # public route (for the concurrency demo)
+        ListSites:
+          Type: Api
+          Properties:
+            RestApiId: !Ref UptimeApi
+            Path: /sites
+            Method: GET
+        AddSite:
+          Type: Api
+          Properties:
+            RestApiId: !Ref UptimeApi
+            Path: /sites
+            Method: POST
+
+Outputs:
+  ApiUrl:
+    Description: Base URL of the API
+    Value: !Sub "https://${UptimeApi}.execute-api.${AWS::Region}.amazonaws.com/v1"
+  ApiKeyId:
+    Description: "Get the value with: aws apigateway get-api-key --include-value --api-key <id>"
+    Value: !Ref UptimeApiApiKey
+  TableName:
+    Value: !Ref SitesTable
+  ApiFunctionName:
+    Value: !Ref ApiFunction
