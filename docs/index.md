@@ -1,12 +1,12 @@
-# מפגש 7: Serverless וקונטיינרים
+# Session 7: Serverless & Containers
 
-היום לא כותבים קוד. הקוד כבר כתוב ומחכה בריפו.
-היום מחליטים **איפה הקוד ירוץ, מה יפעיל אותו, ומה המחיר של כל החלטה**.
+Today we don't write code. The code is already written and waiting in the repo.
+Today we decide **where the code runs, what triggers it, and what each decision costs**.
 
-נבנה יחד מערכת אחת, **Uptime Monitor**, שבודקת אם אתרים חיים.
-כל שירות שנלמד נכנס אליה כי היה צריך אותו, לא כי הוא ברשימה.
+Together we'll build one system, the **Uptime Monitor**, which checks whether websites are alive.
+Every service we cover goes into it because the system needed it, not because it was on a list.
 
-## מה נבנה
+## What we're building
 
 ```mermaid
 flowchart LR
@@ -32,30 +32,30 @@ flowchart LR
     class ECR,F,S3 s3
 ```
 
-| שלב | מה מוסיפים | השאלה הארכיטקטונית |
+| Stage | What we add | The architecture question |
 |---|---|---|
-| **1** :purple_circle: | API Gateway, Lambda, DynamoDB | איך חושפים פונקציה לעולם, ומי מורשה לקרוא לה? מה קורה כשמגיעים 50 בבת אחת? |
-| **2** :yellow_circle: | EventBridge Scheduler, Event Bus | מה מפעיל קוד כשאף משתמש לא לוחץ? איך רכיב אחד מדבר עם אחר בלי להכיר אותו? |
-| **3** :green_circle: | Docker, ECR, ECS Fargate | מה עושים כשהעבודה ארוכה מ־15 דקות? |
-| **4** | דיון | מתי Lambda, מתי קונטיינר, מתי EC2? |
+| **1** :purple_circle: | API Gateway, Lambda, DynamoDB | How do you expose a function to the world, and who is allowed to call it? What happens when 50 requests arrive at once? |
+| **2** :yellow_circle: | EventBridge Scheduler, Event Bus | What runs code when no user clicks anything? How does one component tell another something without knowing it exists? |
+| **3** :green_circle: | Docker, ECR, ECS Fargate | What do you do when the job takes longer than 15 minutes? |
+| **4** | Discussion | When Lambda, when a container, when EC2? |
 
-## לוח זמנים (שעתיים)
+## Schedule (2 hours)
 
-| זמן | מה |
+| Time | What |
 |---|---|
-| 0:00 – 0:20 | [חלק א׳: תיאוריה](theory.md). מפת השירותים והשאלות הנכונות |
-| 0:20 – 0:50 | [שלב 1: API + Lambda](stages/1-api.md) |
-| 0:50 – 1:05 | ☕ הפסקה |
-| 1:05 – 1:25 | [שלב 2: אירועים ותזמון](stages/2-events.md) |
-| 1:25 – 1:48 | [שלב 3: קונטיינרים ו-Fargate](stages/3-containers.md) |
-| 1:48 – 2:00 | [שלב 4: מתי מה?](decisions.md) + [ניקוי](cleanup.md) |
+| 0:00 – 0:20 | [Part A: Theory](theory.md). The service map and the right questions |
+| 0:20 – 0:50 | [Stage 1: API + Lambda](stages/1-api.md) |
+| 0:50 – 1:05 | ☕ Break |
+| 1:05 – 1:25 | [Stage 2: Events & schedules](stages/2-events.md) |
+| 1:25 – 1:48 | [Stage 3: Containers & Fargate](stages/3-containers.md) |
+| 1:48 – 2:00 | [Stage 4: When to use what](decisions.md) + [Cleanup](cleanup.md) |
 
-## איך עובדים
+## How we work
 
-- **עוקבים או רצים קדימה.** כל שלב עומד בפני עצמו. אפשר לעשות יחד עם המרצה או לבד בקצב שלכם.
-- **נתקעתם?** כל שלב מתחיל מתבנית מלאה (`templates/0X-*.yaml`). אפשר תמיד לקפוץ ישר לשלב הבא.
-- **הקופסאות הסגולות** :material-file-document-outline: הן העיקר. כל אחת היא החלטה ארכיטקטונית: מה בחרנו, מה החלופות, מה המחיר ומתי היינו בוחרים אחרת.
+- **Follow along or run ahead.** Each stage stands on its own. Do it with the instructor or on your own pace.
+- **Stuck?** Each stage starts from a complete template (`templates/0X-*.yaml`). You can always jump to the next stage.
+- **The purple boxes** :material-file-document-outline: are the point. Each one is an architecture decision: what we chose, the alternatives, the cost, and when we'd choose differently.
 
-!!! warning "עלות"
-    הכל בשכבה החינמית, חוץ מכמה דקות של Fargate (פחות מסנט).
-    חשוב לסיים ב[ניקוי](cleanup.md).
+!!! warning "Cost"
+    Everything is within the free tier, except a few minutes of Fargate (less than a cent).
+    Always finish with [Cleanup](cleanup.md).

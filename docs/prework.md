@@ -1,56 +1,56 @@
-# לפני המפגש (חובה, כ־20 דקות)
+# Before class (required, ~20 min)
 
-במפגש אין זמן להתקנות. מי שמגיע בלי זה, מסתכל על המסך של המרצה.
+There's no time for installs during class. If you show up without this done, you'll be watching the instructor's screen.
 
-## 1. חשבון AWS
+## 1. AWS account
 
-1. פתחו חשבון ב-[aws.amazon.com/free](https://aws.amazon.com/free/) ובחרו ב-**Free plan**.
-   חשבון חדש מקבל קרדיט שמכסה בקלות את כל הוורקשופ.
-2. **אל תעבדו עם משתמש ה-root.** צרו משתמש ב-IAM Identity Center או משתמש IAM עם `AdministratorAccess`, והתחברו איתו.
-3. **הגדירו התראת תקציב.** Billing → Budgets → Create budget → **Zero spend budget**.
-   ככה תקבלו מייל על כל סנט שיוצא מהשכבה החינמית.
+1. Sign up at [aws.amazon.com/free](https://aws.amazon.com/free/) and choose the **Free plan**.
+   A new account gets credits that easily cover the whole workshop.
+2. **Don't work as the root user.** Create a user in IAM Identity Center, or an IAM user with `AdministratorAccess`, and sign in with it.
+3. **Set a budget alert.** Billing → Budgets → Create budget → **Zero spend budget**.
+   You'll get an email for every cent that leaves the free tier.
 
-!!! tip "למה זה חשוב"
-    רוב הסיפורים על "חשבונית של 3,000$" מתחילים במשאב ששכחו למחוק.
-    התראת תקציב היא הבקרה הארכיטקטונית הראשונה שכל חשבון צריך.
+!!! tip "Why this matters"
+    Most "$3,000 bill" stories start with a resource someone forgot to delete.
+    A budget alert is the first architectural control every account needs.
 
-## 2. סביבת עבודה ב-Codespaces
+## 2. Workspace in Codespaces
 
-כולם עובדים באותה סביבה בדיוק: Python, Docker, AWS CLI ו-SAM כבר מותקנים.
+Everyone works in exactly the same environment: Python, Docker, AWS CLI and SAM are preinstalled.
 
-1. היכנסו ל[ריפו של הוורקשופ](https://github.com/having-fun-serverless/serverless-containers-workshop).
+1. Go to the [workshop repo](https://github.com/having-fun-serverless/serverless-containers-workshop).
 2. **Code → Codespaces → Create codespace on main.**
-3. חכו כ־3 דקות עד שמופיע `Ready.` בטרמינל.
+3. Wait ~3 minutes until `Ready.` appears in the terminal.
 
-!!! info "עלות Codespaces"
-    לחשבון GitHub אישי יש 120 core-hours בחודש בחינם (כ־60 שעות במכונה של 2 ליבות).
-    בסוף המפגש: **Codespaces → Stop**.
+!!! info "Codespaces cost"
+    A personal GitHub account gets 120 free core-hours a month (~60 hours on a 2-core machine).
+    After class: **Codespaces → Stop**.
 
-## 3. התחברות ל-AWS מתוך ה-Codespace
+## 3. Sign in to AWS from the Codespace
 
 ```bash
 aws login --remote
 ```
 
-הפקודה מדפיסה קישור. פתחו אותו בדפדפן, התחברו עם המשתמש שיצרתם, והדביקו בחזרה את הקוד שמתקבל.
+The command prints a link. Open it in your browser, sign in with the user you created, and paste the code you get back into the terminal.
 
-??? note "לא עובד? חלופה: access keys כ-Codespaces secrets"
-    1. ב-IAM צרו access key למשתמש שלכם.
-    2. ב-GitHub: **Settings → Codespaces → Secrets** והוסיפו `AWS_ACCESS_KEY_ID` ו-`AWS_SECRET_ACCESS_KEY`, עם גישה לריפו הזה.
-    3. עשו Rebuild ל-Codespace.
+??? note "Not working? Fallback: access keys as Codespaces secrets"
+    1. In IAM, create an access key for your user.
+    2. In GitHub: **Settings → Codespaces → Secrets**, add `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`, with access to this repo.
+    3. Rebuild the Codespace.
 
-    **לעולם לא** מדביקים מפתחות לקובץ בריפו.
+    **Never** paste keys into a file in the repo.
 
-## 4. בדיקה
+## 4. Check
 
 ```bash
 scripts/check-env.sh
 ```
 
-צריך לראות רק ✔. שימו לב לשורה האחרונה:
+You should see only ✔. Note the last line:
 
 ```text
 ✔ Lambda concurrency limit in this account: 10
 ```
 
-זכרו את המספר הזה. נחזור אליו.
+Remember that number. We'll come back to it.

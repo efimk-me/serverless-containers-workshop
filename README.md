@@ -1,13 +1,13 @@
-# Serverless & Containers Workshop · מפגש 7
+# Serverless & Containers Workshop · Session 7
 
-📖 **המדריך המלא:** https://having-fun-serverless.github.io/serverless-containers-workshop/
+📖 **Full guide:** https://having-fun-serverless.github.io/serverless-containers-workshop/
 
-וורקשופ ארכיטקטורה שבו בונים **Uptime Monitor** עם Lambda, API Gateway, EventBridge, Docker, ECR ו-ECS Fargate.
-הקוד כבר כתוב. הדגש הוא על **ההחלטות**: למה בחרנו כל רכיב, מה החלופות, ומה המחיר.
+An architecture workshop where we build an **Uptime Monitor** with Lambda, API Gateway, EventBridge, Docker, ECR and ECS Fargate.
+The code is already written. The focus is on **the decisions**: why we chose each component, the alternatives, and the cost.
 
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/having-fun-serverless/serverless-containers-workshop)
 
-## מבנה הריפו
+## Repo layout
 
 ```text
 templates/        SAM templates, one per stage (each one = previous + new resources)
@@ -21,7 +21,7 @@ tests/            Local tests (pytest + moto), no AWS account needed
 docs/             The workshop guide (MkDocs → GitHub Pages)
 ```
 
-## התחלה מהירה
+## Quick start
 
 ```bash
 scripts/check-env.sh
@@ -29,13 +29,13 @@ sam build -t templates/01-api.yaml && sam deploy
 source scripts/env.sh
 ```
 
-## ניקוי
+## Cleanup
 
 ```bash
 scripts/cleanup.sh
 ```
 
-## פיתוח המדריך
+## Working on the guide
 
 ```bash
 pip install mkdocs-material

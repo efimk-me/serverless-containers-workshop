@@ -1,6 +1,6 @@
-# שלב 2: אירועים ותזמון <span class="time-badge">20 דק׳</span>
+# Stage 2: Events & schedules <span class="time-badge">20 min</span>
 
-**השאלה:** מה מפעיל קוד כשאף משתמש לא לוחץ? ואיך רכיב אחד מודיע לאחר בלי להכיר אותו?
+**The question:** what runs code when no user clicks anything? And how does one component notify another without knowing it exists?
 
 ```mermaid
 flowchart LR
@@ -13,54 +13,54 @@ flowchart LR
     style X stroke-dasharray: 5 5
 ```
 
-## ההחלטות בשלב הזה
+## Decisions in this stage
 
-!!! adr "החלטה 2.1: EventBridge Scheduler במקום שרת עם cron"
-
-    | | |
-    |---|---|
-    | **בחרנו** | Scheduler מפעיל Lambda כל 5 דקות |
-    | **חלופות** | cron על EC2 · ECS scheduled task · לולאה אינסופית בקונטיינר |
-    | **למה** | אין שרת שצריך להיות דלוק 24/7 כדי להריץ 10 שניות של עבודה. 288 הרצות ביום הן חינם |
-    | **המחיר** | רזולוציה של דקה לכל היותר. המסירה היא **at-least-once**: הקוד חייב לעמוד בהרצה כפולה (idempotent) |
-    | **מתי נבחר אחרת** | בדיקה כל שנייה, או עבודה ארוכה מ־15 דקות → קונטיינר שרץ כל הזמן או ECS scheduled task |
-
-!!! adr "החלטה 2.2: Event Bus בין checker ל-notifier"
+!!! adr "Decision 2.1: EventBridge Scheduler instead of a server running cron"
 
     | | |
     |---|---|
-    | **בחרנו** | checker מפרסם `SiteDown` ל-bus. חוק מנתב ל-notifier |
-    | **חלופות** | checker קורא ל-notifier ישירות · SNS topic · SQS queue |
-    | **למה** | **צימוד רופף**: checker לא יודע מי מאזין. מחר מוסיפים מאזין לטיקטים או ל-Slack בלי deploy ל-checker |
-    | **המחיר** | קשה יותר לעקוב אחרי זרימה ("מי בכלל מטפל באירוע הזה?"). עוד שירות לנטר. אין סדר מובטח |
-    | **מתי נבחר אחרת** | צריך תשובה מיד → קריאה ישירה. צריך לאגור עומס ולעבד בקצב קבוע → SQS. fan-out פשוט עם מעט סינון → SNS |
+    | **We chose** | The Scheduler triggers a Lambda every 5 minutes |
+    | **Alternatives** | cron on EC2 · ECS scheduled task · an infinite loop in a container |
+    | **Why** | No server needs to be on 24/7 to run 10 seconds of work. 288 runs a day are free |
+    | **The cost** | One-minute resolution at best. Delivery is **at-least-once**: the code must survive running twice (idempotent) |
+    | **When we'd choose differently** | A check every second, or work longer than 15 minutes → an always-on container, or an ECS scheduled task |
 
-!!! adr "החלטה 2.3: לפרסם רק שינוי סטטוס"
-
-    | | |
-    |---|---|
-    | **בחרנו** | אירוע נשלח רק כשאתר **משנה** מצב (UP→DOWN, DOWN→UP) |
-    | **חלופות** | אירוע על כל בדיקה |
-    | **למה** | אירוע הוא **עובדה עסקית** ("האתר נפל"), לא לוג. פחות רעש, פחות עלות |
-    | **המחיר** | צרכן חדש שרוצה היסטוריה מלאה לא יקבל אותה מה-bus |
-
-!!! adr "החלטה 2.4: checker אחד שעובר על כל האתרים"
+!!! adr "Decision 2.2: An event bus between checker and notifier"
 
     | | |
     |---|---|
-    | **בחרנו** | Lambda אחת בודקת את כל האתרים בלולאה |
-    | **חלופות** | fan-out: checker שולח הודעה ל-SQS לכל אתר, ו-Lambda נפרדת בודקת כל אחד |
-    | **למה** | פשוט. עם 10 אתרים זה מסתיים בשניות |
-    | **המחיר** | עם 10,000 אתרים וזמן תגובה של 5 שניות לאתר נגיע ל־14 שעות, **הרבה מעבר ל־15 דקות**. זה המקום שבו Lambda נשברת אם לא משנים את הצורה |
+    | **We chose** | The checker publishes `SiteDown` to the bus. A rule routes it to the notifier |
+    | **Alternatives** | Checker calls notifier directly · SNS topic · SQS queue |
+    | **Why** | **Loose coupling**: the checker doesn't know who's listening. Tomorrow we add a ticketing or Slack consumer without redeploying the checker |
+    | **The cost** | Harder to trace the flow ("who even handles this event?"). One more service to monitor. No guaranteed ordering |
+    | **When we'd choose differently** | You need an answer right now → direct call. You need to absorb load and process at a steady rate → SQS. Simple fan-out with little filtering → SNS |
 
-## 1. מה השתנה בתבנית?
+!!! adr "Decision 2.3: Publish only status changes"
+
+    | | |
+    |---|---|
+    | **We chose** | An event is sent only when a site **changes** state (UP→DOWN, DOWN→UP) |
+    | **Alternatives** | An event on every check |
+    | **Why** | An event is a **business fact** ("the site went down"), not a log line. Less noise, lower cost |
+    | **The cost** | A new consumer that wants the full history won't get it from the bus |
+
+!!! adr "Decision 2.4: One checker loops over all sites"
+
+    | | |
+    |---|---|
+    | **We chose** | One Lambda checks every site in a loop |
+    | **Alternatives** | Fan-out: the checker sends one SQS message per site, and a separate Lambda checks each one |
+    | **Why** | Simple. With 10 sites it finishes in seconds |
+    | **The cost** | With 10,000 sites at 5 seconds each, that's ~14 hours, **far beyond 15 minutes**. This is exactly where Lambda breaks unless you change the shape |
+
+## 1. What changed in the template?
 
 ```bash
 diff templates/01-api.yaml templates/02-events.yaml
 ```
 
-שני משאבים חדשים, ושני סוגי טריגרים: `ScheduleV2` (זמן) ו-`EventBridgeRule` (אירוע).
-שימו לב ל-`Timeout: 120` של ה-checker, לעומת 10 של ה-API.
+Two new resources, and two kinds of triggers: `ScheduleV2` (time) and `EventBridgeRule` (event).
+Notice the checker's `Timeout: 120`, versus 10 for the API.
 
 ## 2. Deploy
 
@@ -69,47 +69,47 @@ sam build -t templates/02-events.yaml
 sam deploy
 ```
 
-הפעם ה-changeset מראה רק **Add**. אף משאב קיים לא משתנה.
+This time the changeset shows only **Add**. No existing resource changes.
 
 ```bash
 source scripts/env.sh
 ```
 
-## 3. לא מחכים 5 דקות
+## 3. Don't wait 5 minutes
 
-מפעילים את ה-checker ידנית, בדיוק כמו שה-Scheduler היה עושה:
+Invoke the checker by hand, exactly as the Scheduler would:
 
 ```bash
 aws lambda invoke --function-name $CHECKER_FN /tmp/out.json && cat /tmp/out.json
 curl -s $API_URL/sites -H "x-api-key: $API_KEY"
 ```
 
-האתר הלא קיים עבר ל-`DOWN`, וזה מעבר סטטוס. האם האירוע הגיע ל-notifier?
+The non-existent site moved to `DOWN`, which is a status change. Did the event reach the notifier?
 
 ```bash
 sam logs --stack-name uptime-monitor -n NotifierFunction --start-time '5min ago'
 ```
 
-אתם אמורים לראות `🔴 SiteDown`.
+You should see `🔴 SiteDown`.
 
-!!! question "הריצו את ה-checker שוב. האם יש אירוע נוסף?"
-    לא. הסטטוס לא השתנה. זו החלטה 2.3 בפעולה.
+!!! question "Run the checker again. Is there another event?"
+    No. The status didn't change. That's decision 2.3 in action.
 
-## 4. צפו ב-Scheduler
+## 4. Watch the Scheduler
 
-בקונסול: **Amazon EventBridge → Scheduler → Schedules**.
-מצאו את ה-schedule ותראו מתי ההרצה הבאה. בעוד כמה דקות ה-checker ירוץ לבד:
+In the console: **Amazon EventBridge → Scheduler → Schedules**.
+Find the schedule and see when the next run is. In a few minutes, the checker will run on its own:
 
 ```bash
 sam logs --stack-name uptime-monitor -n CheckerFunction --tail
 ```
 
-## 5. תרגיל חשיבה (בזוגות, 3 דק׳)
+## 5. Thinking exercise (in pairs, 3 min)
 
-הצוות של ה-SRE רוצה שכל `SiteDown` גם יפתח טיקט ב-Jira.
+The SRE team wants every `SiteDown` to also open a Jira ticket.
 
-1. אילו קבצים משתנים? (רמז: לא `src/checker`)
-2. Jira נפל לשעה. מה קורה לאירועים? איפה הייתם מוסיפים DLQ?
-3. ה-checker רץ פעמיים באותה דקה בגלל retry. האם ייפתחו שני טיקטים? איך מונעים את זה?
+1. Which files change? (Hint: not `src/checker`)
+2. Jira is down for an hour. What happens to the events? Where would you add a DLQ?
+3. The checker runs twice in the same minute because of a retry. Will two tickets be opened? How do you prevent it?
 
-➡️ [לשלב 3](3-containers.md)
+➡️ [On to stage 3](3-containers.md)

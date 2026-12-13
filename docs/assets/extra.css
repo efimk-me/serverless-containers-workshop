@@ -1,7 +1,5 @@
-@import url("https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=JetBrains+Mono&display=swap");
-:root { --md-text-font: "Heebo"; --md-code-font: "JetBrains Mono"; }
-/* code, diagrams and tables of commands always read left-to-right */
-.md-typeset pre, .md-typeset code, .mermaid, .ltr { direction: ltr; text-align: left; }
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=JetBrains+Mono&display=swap");
+:root { --md-text-font: "Inter"; --md-code-font: "JetBrains Mono"; }
 .md-typeset .mermaid { display: flex; justify-content: center; }
 /* ADR boxes */
 .md-typeset .admonition.adr, .md-typeset details.adr { border-color: #7e57c2; }

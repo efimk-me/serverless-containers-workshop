@@ -1,9 +1,9 @@
-# חלק א׳: תיאוריה <span class="time-badge">20 דק׳</span>
+# Part A: Theory <span class="time-badge">20 min</span>
 
-המטרה של החלק הזה היא לא לזכור פרמטרים.
-המטרה היא להכיר את **השאלות** שארכיטקט שואל לפני שהוא בוחר איפה קוד ירוץ.
+The goal here isn't to memorize parameters.
+The goal is to learn the **questions** an architect asks before choosing where code runs.
 
-## 1. הספקטרום: כמה שליטה אתם רוצים לקנות?
+## 1. The spectrum: how much control do you want to buy?
 
 ```mermaid
 flowchart LR
@@ -14,39 +14,39 @@ flowchart LR
     style D fill:#e8f5e9
 ```
 
-ככל שזזים ימינה:
+As you move right:
 
-- **פחות עבודת תפעול.** אין שרתים, אין patching, אין capacity planning.
-- **פחות שליטה.** מגבלות זמן ריצה, זיכרון, רשת וסביבת ריצה.
-- **מודל תמחור אחר.** משלמים על שימוש בפועל ולא על זמן שהשרת דלוק.
+- **Less operational work.** No servers, no patching, no capacity planning.
+- **Less control.** Limits on run time, memory, networking and the runtime environment.
+- **A different pricing model.** You pay for actual use, not for the time a server is on.
 
-אין צד "נכון". יש התאמה בין הספקטרום לבין **אופי העבודה**.
+There is no "right" end. There is a fit between the spectrum and **the nature of the work**.
 
 ---
 
 ## 2. Lambda
 
-**הרעיון:** אירוע נכנס, פונקציה רצה, תוצאה יוצאת. AWS מנהלת את כל השאר.
+**The idea:** an event comes in, a function runs, a result goes out. AWS manages everything else.
 
-### שלוש דרכים להפעיל Lambda
+### Three ways to invoke Lambda
 
-| סוג | דוגמאות | מי מחכה לתשובה? | מה קורה בכישלון? |
+| Type | Examples | Who waits for the answer? | What happens on failure? |
 |---|---|---|---|
-| **סינכרוני** | API Gateway, Function URL, ALB | הלקוח מחכה | השגיאה חוזרת ללקוח |
-| **אסינכרוני** | EventBridge, S3, SNS | אף אחד | AWS מנסה שוב (עד 2 פעמים), ואז DLQ / destination |
-| **Polling** | SQS, Kinesis, DynamoDB Streams | אף אחד | ההודעה חוזרת לתור |
+| **Synchronous** | API Gateway, Function URL, ALB | The caller waits | The error goes back to the caller |
+| **Asynchronous** | EventBridge, S3, SNS | Nobody | AWS retries (up to 2 times), then DLQ / destination |
+| **Polling** | SQS, Kinesis, DynamoDB Streams | Nobody | The message goes back to the queue |
 
-!!! question "שאלה לכיתה"
-    משתמש לוחץ "שלם". האם החיוב צריך לרוץ בטריגר סינכרוני או אסינכרוני? מה המחיר של כל בחירה?
+!!! question "Question for the class"
+    A user clicks "Pay". Should the charge run on a synchronous or an asynchronous trigger? What does each choice cost you?
 
-### המגבלות שמעצבות ארכיטקטורה
+### The limits that shape architecture
 
-| מגבלה | ערך | למה זה משנה |
+| Limit | Value | Why it matters |
 |---|---|---|
-| זמן ריצה מקסימלי | **15 דקות** | עבודה ארוכה יותר? צריך לפרק אותה או לעבור לקונטיינר (שלב 3) |
-| זיכרון | 128MB עד 10GB | זיכרון קונה גם CPU באופן יחסי |
-| Payload סינכרוני | 6MB | קבצים גדולים עוברים דרך S3, לא דרך הפונקציה |
-| Concurrency לחשבון | 1,000 ברירת מחדל, **בחשבון חדש לפעמים 10** | זו התקרה של כל הפונקציות יחד |
+| Max run time | **15 minutes** | Longer work? Break it up, or move to a container (stage 3) |
+| Memory | 128MB to 10GB | Memory also buys CPU, proportionally |
+| Sync payload | 6MB | Large files go through S3, not through the function |
+| Account concurrency | 1,000 by default, **sometimes 10 in new accounts** | That's the ceiling for all functions combined |
 
 ### Cold start
 
@@ -65,56 +65,56 @@ sequenceDiagram
     Note over E: stays warm for a while,<br/>next request skips INIT
 ```
 
-- **מה זה:** הזמן שלוקח להקים סביבת ריצה חדשה. ב-Python בדרך כלל 100ms עד שניה.
-- **מתי זה כואב:** API שמשתמש מחכה לו, עם תעבורה דלילה.
-- **מה עושים:** קוד init רזה, Provisioned Concurrency, SnapStart, או לבחור compute שתמיד דלוק.
+- **What it is:** the time to set up a new execution environment. For Python, usually 100ms to 1s.
+- **When it hurts:** a user-facing API with sparse traffic.
+- **What you can do:** keep init code lean, Provisioned Concurrency, SnapStart, or pick compute that's always on.
 
-### Concurrency: הנוסחה היחידה שכדאי לזכור
+### Concurrency: the one formula worth remembering
 
-> **concurrency = בקשות לשנייה × משך בקשה בשניות**
+> **concurrency = requests per second × request duration in seconds**
 
-100 בקשות לשנייה × 200ms = **20** סביבות במקביל.
-100 בקשות לשנייה × 2 שניות = **200** סביבות במקביל.
+100 requests/second × 200ms = **20** environments in parallel.
+100 requests/second × 2 seconds = **200** environments in parallel.
 
-שימו לב: הפונקציה **האיטית** צורכת יותר concurrency, לא הפופולרית.
-כשעוברים את התקרה, מקבלים **throttling**. נראה את זה בשלב 1.
+Notice: it's the **slow** function that eats concurrency, not the popular one.
+When you hit the ceiling, you get **throttled**. We'll see it in stage 1.
 
 ---
 
 ## 3. API Gateway
 
-**הרעיון:** הדלת הקדמית. ניתוב, אימות, הגבלת קצב, ורק אחר כך הקוד שלכם.
+**The idea:** the front door. Routing, authentication and rate limiting happen first, and only then your code.
 
-| אפשרות | מתי | מחיר למיליון בקשות |
+| Option | When | Price per million requests |
 |---|---|---|
-| **REST API** | צריך API keys, usage plans, WAF, transformation | ~3.5$ |
-| **HTTP API** | רוב ה-APIs החדשים, אימות JWT מובנה | ~1$ |
-| **Lambda Function URL** | endpoint פשוט לפונקציה אחת, בלי gateway | חינם (משלמים רק על Lambda) |
+| **REST API** | You need API keys, usage plans, WAF, transformations | ~$3.50 |
+| **HTTP API** | Most new APIs, built-in JWT auth | ~$1 |
+| **Lambda Function URL** | A simple endpoint for one function, no gateway | Free (you pay only for Lambda) |
 
-### אימות: מי אתה ומה מותר לך
+### Auth: who are you and what are you allowed to do
 
-| מנגנון | מה הוא עושה באמת |
+| Mechanism | What it really does |
 |---|---|
-| **API key** | **מזהה** לקוח לצורך מכסות והגבלת קצב. **זה לא אימות.** מפתח שדלף נותן גישה מלאה |
-| **IAM (SigV4)** | שירות AWS מדבר עם שירות AWS |
-| **JWT / Cognito** | משתמשי קצה. הטוקן נבדק ב-gateway, לפני הקוד |
-| **Lambda authorizer** | לוגיקה מותאמת אישית (למשל בדיקה מול מערכת חיצונית) |
+| **API key** | **Identifies** a client for quotas and rate limits. **It is not authentication.** A leaked key gives full access |
+| **IAM (SigV4)** | An AWS service talks to another AWS service |
+| **JWT / Cognito** | End users. The token is verified at the gateway, before your code runs |
+| **Lambda authorizer** | Custom logic (for example, checking against an external system) |
 
 ---
 
 ## 4. EventBridge
 
-לשירות שני פנים:
+The service has two faces:
 
-=== "Scheduler: לפי זמן"
+=== "Scheduler: by time"
 
-    `rate(5 minutes)` או `cron(0 8 * * ? *)` עם אזור זמן.
-    מחליף את ה-cron שהיה פעם יושב על שרת ונופל איתו.
+    `rate(5 minutes)` or `cron(0 8 * * ? *)` with a time zone.
+    Replaces the cron job that used to live on a server and die with it.
 
-=== "Event Bus: לפי אירוע"
+=== "Event Bus: by event"
 
-    רכיב מפרסם עובדה ("אתר נפל"). חוקים (rules) מסננים לפי תבנית ומנתבים ליעדים.
-    **המפרסם לא יודע מי מאזין.** אפשר להוסיף מאזין חדש בלי לגעת בו.
+    A component publishes a fact ("a site went down"). Rules filter by pattern and route to targets.
+    **The publisher doesn't know who's listening.** You can add a new listener without touching it.
 
 ```mermaid
 flowchart LR
@@ -124,47 +124,47 @@ flowchart LR
     B -->|rule: everything| A[archive / analytics]
 ```
 
-!!! question "שאלה לכיתה"
-    למה לא פשוט לקרוא ל-notifier ישירות מה-checker? מה מרוויחים, ומה מפסידים?
+!!! question "Question for the class"
+    Why not just call the notifier directly from the checker? What do you gain, and what do you lose?
 
 ---
 
-## 5. קונטיינרים: image, Dockerfile, ECR
+## 5. Containers: image, Dockerfile, ECR
 
-| מושג | במשפט אחד |
+| Concept | In one sentence |
 |---|---|
-| **Image** | צילום קפוא של מערכת קבצים: OS בסיסי, runtime, תלויות, קוד. בנוי משכבות |
-| **Dockerfile** | המתכון לבניית ה-image. כל שורה היא שכבה |
-| **Container** | image שרץ. תהליך מבודד |
-| **Registry (ECR)** | המחסן של ה-images. כמו GitHub, רק ל-images |
-| **Tag / Digest** | `v1` הוא שם שאפשר להזיז. `sha256:...` הוא תוכן שלא משתנה |
+| **Image** | A frozen snapshot of a filesystem: base OS, runtime, dependencies, code. Built from layers |
+| **Dockerfile** | The recipe for building the image. Each instruction is a layer |
+| **Container** | A running image. An isolated process |
+| **Registry (ECR)** | The warehouse for images. Like GitHub, but for images |
+| **Tag / Digest** | `v1` is a name you can move. `sha256:...` is content that never changes |
 
-**הרעיון הארכיטקטוני:** בונים פעם אחת, מריצים בכל מקום.
-אותו image רץ על הלפטופ, ב-Fargate, ב-Kubernetes וגם ב-Lambda (container image עד 10GB).
-ה-image הוא יחידת האריזה. **איפה** הוא רץ זו החלטה נפרדת.
+**The architectural idea:** build once, run anywhere.
+The same image runs on a laptop, on Fargate, on Kubernetes, and even on Lambda (container images up to 10GB).
+The image is the unit of packaging. **Where** it runs is a separate decision.
 
 ---
 
-## 6. ECS ו-Fargate
+## 6. ECS and Fargate
 
-| מושג | מה זה |
+| Concept | What it is |
 |---|---|
-| **Cluster** | גבול לוגי. ב-Fargate הוא כמעט ריק, אין בו שרתים |
-| **Task definition** | ה"חוזה": איזה image, כמה CPU וזיכרון, משתני סביבה, תפקיד IAM, לוגים |
-| **Task** | הרצה אחת של ה-task definition. רצה עד שהתהליך מסתיים |
-| **Service** | "תשמור לי N tasks חיים תמיד". בשביל שרתי web ו-workers |
-| **Launch type** | **Fargate**: AWS מנהלת את השרתים. **EC2**: אתם מנהלים, ומשלמים פחות בעומס קבוע |
+| **Cluster** | A logical boundary. On Fargate it's almost empty: no servers in it |
+| **Task definition** | The "contract": which image, how much CPU and memory, env vars, IAM role, logs |
+| **Task** | One run of a task definition. Runs until the process exits |
+| **Service** | "Keep N tasks alive at all times". For web servers and workers |
+| **Launch type** | **Fargate**: AWS manages the servers. **EC2**: you manage them, and pay less under steady load |
 
-**ב-Fargate אין מגבלת זמן ריצה**, יש עד 16 vCPU ו-120GB זיכרון, ומשלמים לפי שנייה על CPU וזיכרון שהקצאתם.
-אין שכבה חינמית.
+**Fargate has no run-time limit**, goes up to 16 vCPU and 120GB memory, and you pay per second for the CPU and memory you allocate.
+There is no free tier.
 
 ---
 
-## 7. ארבע השאלות שנשאל לאורך כל הוורקשופ
+## 7. The four questions we'll keep asking
 
-1. **מה מפעיל את הקוד?** משתמש, שעון, או אירוע?
-2. **כמה זמן הוא רץ?** מילישניות, דקות, או לנצח?
-3. **איך נראית התעבורה?** קפיצות, דלילה, או קבועה וגבוהה?
-4. **מי משלם על הזמן הריק?** אתם, או AWS?
+1. **What triggers the code?** A user, a clock, or an event?
+2. **How long does it run?** Milliseconds, minutes, or forever?
+3. **What does the traffic look like?** Spiky, sparse, or steady and high?
+4. **Who pays for idle time?** You, or AWS?
 
-➡️ [לשלב 1](stages/1-api.md)
+➡️ [On to stage 1](stages/1-api.md)

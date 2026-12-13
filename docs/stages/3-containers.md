@@ -1,7 +1,7 @@
-# שלב 3: קונטיינרים ו-Fargate <span class="time-badge">23 דק׳</span>
+# Stage 3: Containers & Fargate <span class="time-badge">23 min</span>
 
-**הסיפור:** המנהלת רוצה דו"ח זמינות חודשי. בפרודקשן הוא סורק חודשים של היסטוריה ורץ **כ־40 דקות**.
-Lambda נעצרת אחרי 15. צריך compute אחר.
+**The story:** the manager wants a monthly availability report. In production it scans months of history and runs for **about 40 minutes**.
+Lambda stops at 15. We need different compute.
 
 ```mermaid
 flowchart LR
@@ -20,54 +20,54 @@ flowchart LR
     F --> CW[CloudWatch Logs]
 ```
 
-## ההחלטות בשלב הזה
+## Decisions in this stage
 
-!!! adr "החלטה 3.1: Fargate לעבודת הדו״ח"
-
-    | | |
-    |---|---|
-    | **בחרנו** | קונטיינר שרץ כ-ECS task על Fargate |
-    | **חלופות** | Lambda (לפרק לחתיכות של פחות מ־15 דק׳) · EC2 · AWS Batch · Step Functions + Lambda |
-    | **למה** | אין מגבלת זמן. אין שרת לנהל. משלמים רק על הדקות שהעבודה רצה |
-    | **המחיר** | זמן עלייה של 30 עד 60 שניות (pull + start), לעומת מילישניות ב-Lambda. אין שכבה חינמית. צריך לנהל image, רשת ו-IAM roles |
-    | **מתי נבחר אחרת** | אפשר לפרק לצעדים קטנים → Step Functions + Lambda. רץ 24/7 בעומס קבוע → EC2 (או ECS על EC2) זול יותר. אלפי jobs בתור → AWS Batch |
-
-!!! adr "החלטה 3.2: `run-task` ולא ECS Service"
+!!! adr "Decision 3.1: Fargate for the report job"
 
     | | |
     |---|---|
-    | **בחרנו** | הרצה חד-פעמית שמסתיימת כשהתהליך מסתיים |
-    | **חלופות** | ECS Service שמחזיק N tasks חיים תמיד |
-    | **למה** | דו"ח הוא **batch job**: יש לו התחלה וסוף |
-    | **מתי נבחר אחרת** | שרת web, API שמחזיק חיבורים פתוחים, worker שמושך מתור → Service (בדרך כלל מאחורי ALB) |
+    | **We chose** | A container running as an ECS task on Fargate |
+    | **Alternatives** | Lambda (split into chunks under 15 min) · EC2 · AWS Batch · Step Functions + Lambda |
+    | **Why** | No time limit. No server to manage. You pay only for the minutes the job runs |
+    | **The cost** | 30 to 60 seconds of startup (pull + start), versus milliseconds on Lambda. No free tier. You now manage an image, networking and IAM roles |
+    | **When we'd choose differently** | Work splits into small steps → Step Functions + Lambda. Runs 24/7 under steady load → EC2 (or ECS on EC2) is cheaper. Thousands of jobs in a queue → AWS Batch |
 
-!!! adr "החלטה 3.3: Subnet ציבורי עם public IP"
-
-    | | |
-    |---|---|
-    | **בחרנו** | ה-task רץ ב-default VPC עם `assignPublicIp=ENABLED` |
-    | **חלופות** | subnet פרטי + NAT Gateway · subnet פרטי + VPC endpoints ל-ECR, S3, DynamoDB, Logs |
-    | **למה** | ה-task צריך להגיע ל-ECR כדי למשוך את ה-image. זו הדרך היחידה שלא עולה כסף קבוע |
-    | **המחיר** | ל-task יש IP ציבורי. ה-security group (בלי inbound) הוא ההגנה היחידה |
-    | **מתי נבחר אחרת** | כמעט תמיד בפרודקשן. NAT Gateway עולה כ־35$ בחודש **רק כי הוא קיים**, וזו אחת ההפתעות הנפוצות בחשבונית |
-
-!!! adr "החלטה 3.4: שני IAM roles"
+!!! adr "Decision 3.2: `run-task`, not an ECS Service"
 
     | | |
     |---|---|
-    | **Execution role** | משמש את **ECS** כדי להפעיל את ה-task: למשוך image מ-ECR ולכתוב לוגים |
-    | **Task role** | משמש את **הקוד שלכם** בתוך הקונטיינר: `dynamodb:Scan` על טבלה אחת, `s3:PutObject` על באקט אחד |
-    | **למה להפריד** | הקוד לא צריך הרשאה למשוך images, ו-ECS לא צריך גישה לנתונים. Least privilege בכל שכבה |
+    | **We chose** | A one-off run that ends when the process exits |
+    | **Alternatives** | An ECS Service that keeps N tasks alive at all times |
+    | **Why** | A report is a **batch job**: it has a start and an end |
+    | **When we'd choose differently** | A web server, an API holding open connections, a worker pulling from a queue → Service (usually behind an ALB) |
 
-!!! adr "החלטה 3.5: חלק ב-SAM, חלק ב-CLI"
+!!! adr "Decision 3.3: Public subnet with a public IP"
 
     | | |
     |---|---|
-    | **בחרנו** | bucket, roles ו-log group ב-SAM. ECR, cluster, task definition ו-run-task ידנית ב-CLI |
-    | **למה** | כדי **לראות** כל חלק נע. זו החלטה פדגוגית, לא תעשייתית |
-    | **בתעשייה** | הכל ב-IaC. ה-CI בונה image, דוחף ל-ECR עם tag של ה-commit, ומעדכן את ה-task definition. אף אחד לא מריץ `docker push` מהלפטופ |
+    | **We chose** | The task runs in the default VPC with `assignPublicIp=ENABLED` |
+    | **Alternatives** | Private subnet + NAT Gateway · private subnet + VPC endpoints for ECR, S3, DynamoDB, Logs |
+    | **Why** | The task has to reach ECR to pull the image. This is the only way that has no fixed cost |
+    | **The cost** | The task has a public IP. The security group (no inbound rules) is the only protection |
+    | **When we'd choose differently** | Almost always in production. A NAT Gateway costs ~$35/month **just for existing**, one of the most common billing surprises |
 
-## 1. Deploy של התשתית התומכת
+!!! adr "Decision 3.4: Two IAM roles"
+
+    | | |
+    |---|---|
+    | **Execution role** | Used by **ECS** to start the task: pull the image from ECR and write logs |
+    | **Task role** | Used by **your code** inside the container: `dynamodb:Scan` on one table, `s3:PutObject` on one bucket |
+    | **Why separate them** | Your code doesn't need permission to pull images, and ECS doesn't need access to your data. Least privilege at every layer |
+
+!!! adr "Decision 3.5: Part in SAM, part in the CLI"
+
+    | | |
+    |---|---|
+    | **We chose** | Bucket, roles and log group in SAM. ECR, cluster, task definition and run-task by hand with the CLI |
+    | **Why** | So you can **see** every moving part. This is a teaching decision, not an industry one |
+    | **In industry** | Everything is in IaC. CI builds the image, pushes it to ECR tagged with the commit, and updates the task definition. Nobody runs `docker push` from a laptop |
+
+## 1. Deploy the supporting infrastructure
 
 ```bash
 sam build -t templates/03-container-infra.yaml
@@ -75,10 +75,10 @@ sam deploy
 source scripts/env.sh
 ```
 
-## 2. ה-image
+## 2. The image
 
-פתחו את [`report/Dockerfile`](https://github.com/having-fun-serverless/serverless-containers-workshop/blob/main/report/Dockerfile).
-כל שורה היא שכבה. למה `requirements.txt` מועתק **לפני** הקוד?
+Open [`report/Dockerfile`](https://github.com/having-fun-serverless/serverless-containers-workshop/blob/main/report/Dockerfile).
+Each instruction is a layer. Why is `requirements.txt` copied **before** the code?
 
 ```bash
 docker build -t uptime-report:local report/
@@ -86,10 +86,10 @@ docker history uptime-report:local
 docker images uptime-report
 ```
 
-!!! question "שנו שורה ב-`report.py` ובנו שוב"
-    אילו שכבות נבנו מחדש, ואילו הגיעו מה-cache? מה היה קורה אם `COPY report.py` היה לפני `pip install`?
+!!! question "Change a line in `report.py` and build again"
+    Which layers were rebuilt, and which came from the cache? What would happen if `COPY report.py` came before `pip install`?
 
-## 3. Build once, run anywhere: קודם אצלכם
+## 3. Build once, run anywhere: first on your machine
 
 ```bash
 docker run --rm \
@@ -98,8 +98,8 @@ docker run --rm \
   uptime-report:local
 ```
 
-הקונטיינר רץ ב-Codespace, קרא מ-DynamoDB וכתב ל-S3. שימו לב ל-`host=` בפלט.
-**כל הקונפיגורציה הגיעה ממשתני סביבה.** אותו image ירוץ עוד רגע ב-AWS בלי שום שינוי.
+The container ran in your Codespace, read from DynamoDB and wrote to S3. Notice `host=` in the output.
+**All configuration came from environment variables.** In a moment, the same image will run on AWS with no changes.
 
 ## 4. Registry: ECR
 
@@ -114,11 +114,11 @@ docker tag uptime-report:local $ECR_URI:v1
 docker push $ECR_URI:v1
 ```
 
-בקונסול: **ECR → uptime-report**. מצאו את ה-digest (`sha256:...`) ואת תוצאות סריקת האבטחה.
+In the console: **ECR → uptime-report**. Find the digest (`sha256:...`) and the security scan results.
 
-!!! tip "Tag או digest?"
-    `v1` הוא שם שאפשר להזיז לתוכן אחר עם push נוסף. `sha256:...` הוא התוכן עצמו.
-    בפרודקשן מגדירים ב-ECR **immutable tags**, או מריצים לפי digest.
+!!! tip "Tag or digest?"
+    `v1` is a name that another push can move to different content. `sha256:...` is the content itself.
+    In production, set ECR to **immutable tags**, or deploy by digest.
 
 ## 5. ECS: cluster, task definition, task
 
@@ -126,8 +126,8 @@ docker push $ECR_URI:v1
 aws ecs create-cluster --cluster-name uptime
 ```
 
-ה-task definition הוא החוזה: image, CPU, זיכרון, roles, משתני סביבה ולוגים.
-פתחו את [`report/taskdef.template.json`](https://github.com/having-fun-serverless/serverless-containers-workshop/blob/main/report/taskdef.template.json) ותזהו כל אחד מהם.
+The task definition is the contract: image, CPU, memory, roles, env vars and logs.
+Open [`report/taskdef.template.json`](https://github.com/having-fun-serverless/serverless-containers-workshop/blob/main/report/taskdef.template.json) and find each of them.
 
 ```bash
 scripts/fargate/render-taskdef.sh > /tmp/taskdef.json
@@ -135,7 +135,7 @@ aws ecs register-task-definition --cli-input-json file:///tmp/taskdef.json \
   --query 'taskDefinition.taskDefinitionArn'
 ```
 
-מריצים על Fargate:
+Run it on Fargate:
 
 ```bash
 SUBNET=$(aws ec2 describe-subnets --filters Name=default-for-az,Values=true \
@@ -148,37 +148,37 @@ TASK_ARN=$(aws ecs run-task --cluster uptime --launch-type FARGATE \
 echo $TASK_ARN
 ```
 
-צפו במחזור החיים. הריצו כמה פעמים:
+Watch the lifecycle. Run this a few times:
 
 ```bash
 aws ecs describe-tasks --cluster uptime --tasks $TASK_ARN --query 'tasks[0].lastStatus'
 ```
 
-`PROVISIONING` → `PENDING` → `RUNNING` → `STOPPED`. **זה זמן העלייה שאין ב-Lambda.**
+`PROVISIONING` → `PENDING` → `RUNNING` → `STOPPED`. **That's the startup time Lambda doesn't have.**
 
 ```bash
 aws logs tail $REPORT_LOG_GROUP --follow
 ```
 
-(ה-task "עובד קשה" 30 שניות, דרך `SIMULATED_WORK_SECONDS`.)
+(The task "works hard" for 30 seconds, via `SIMULATED_WORK_SECONDS`.)
 
-## 6. הדו״ח
+## 6. The report
 
 ```bash
 KEY=$(aws s3 ls s3://$REPORTS_BUCKET/reports/ | sort | tail -1 | awk '{print $4}')
 aws s3 presign s3://$REPORTS_BUCKET/reports/$KEY --expires-in 600
 ```
 
-פתחו את הקישור בדפדפן. שימו לב ל-`Generated on`: ה-hostname שונה מזה של ההרצה המקומית.
+Open the link in your browser. Look at `Generated on`: the hostname differs from your local run.
 
-!!! note "נתקעתם?"
-    `scripts/fargate/run-all.sh` מריץ את סעיפים 4 עד 5 ברצף.
+!!! note "Stuck?"
+    `scripts/fargate/run-all.sh` runs steps 4 and 5 in one go.
 
-## בדקו את עצמכם
+## Check yourself
 
-1. ה-task נכשל עם `CannotPullContainerError`. אילו שלושה דברים הייתם בודקים? (רמז: רשת, role, tag)
-2. הקוד קיבל `AccessDenied` על S3. איזה מבין שני ה-roles חסר הרשאה?
-3. הדו״ח צריך לרוץ כל יום ב־06:00. מה מוסיפים? (רמז: אותו Scheduler משלב 2 יודע להפעיל ECS RunTask)
-4. האם אפשר להריץ את אותו image ב-Lambda? מה היה צריך לשנות, ומה עדיין היה מגביל?
+1. The task fails with `CannotPullContainerError`. Which three things would you check? (Hint: network, role, tag)
+2. The code got `AccessDenied` on S3. Which of the two roles is missing a permission?
+3. The report has to run every day at 06:00. What do you add? (Hint: the same Scheduler from stage 2 can trigger ECS RunTask)
+4. Could you run the same image on Lambda? What would you need to change, and what would still limit you?
 
-➡️ [לשלב 4: מתי מה?](../decisions.md)
+➡️ [On to stage 4: When to use what](../decisions.md)

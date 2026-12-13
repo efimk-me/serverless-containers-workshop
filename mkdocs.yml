@@ -1,5 +1,5 @@
-site_name: "Serverless וקונטיינרים — מפגש 7"
-site_description: "וורקשופ ארכיטקטורה: Lambda, API Gateway, EventBridge, ECR, ECS Fargate"
+site_name: "Session 7 · Serverless & Containers"
+site_description: "Architecture workshop: Lambda, API Gateway, EventBridge, ECR, ECS Fargate"
 repo_url: https://github.com/having-fun-serverless/serverless-containers-workshop
 repo_name: serverless-containers-workshop
 edit_uri: ""
@@ -7,18 +7,17 @@ docs_dir: docs
 
 theme:
   name: material
-  language: he
-  direction: rtl
+  language: en
   font: false
   palette:
     - scheme: default
       primary: deep purple
       accent: amber
-      toggle: { icon: material/weather-night, name: מצב כהה }
+      toggle: { icon: material/weather-night, name: Dark mode }
     - scheme: slate
       primary: deep purple
       accent: amber
-      toggle: { icon: material/weather-sunny, name: מצב בהיר }
+      toggle: { icon: material/weather-sunny, name: Light mode }
   features:
     - navigation.sections
     - navigation.footer
@@ -50,13 +49,13 @@ markdown_extensions:
   - toc: { permalink: "#" }
 
 nav:
-  - "פתיחה": index.md
-  - "לפני המפגש (חובה)": prework.md
-  - "חלק א׳ — תיאוריה": theory.md
-  - "חלק ב׳ — וורקשופ":
-      - "שלב 1 · API + Lambda": stages/1-api.md
-      - "שלב 2 · אירועים ותזמון": stages/2-events.md
-      - "שלב 3 · קונטיינרים ו-Fargate": stages/3-containers.md
-      - "שלב 4 · מתי מה? דיון": decisions.md
-      - "ניקוי (חובה!)": cleanup.md
-  - "למרצה": instructor.md
+  - "Welcome": index.md
+  - "Before class (required)": prework.md
+  - "Part A · Theory": theory.md
+  - "Part B · Workshop":
+      - "Stage 1 · API + Lambda": stages/1-api.md
+      - "Stage 2 · Events & schedules": stages/2-events.md
+      - "Stage 3 · Containers & Fargate": stages/3-containers.md
+      - "Stage 4 · When to use what": decisions.md
+      - "Cleanup (required)": cleanup.md
+  - "Instructor notes": instructor.md

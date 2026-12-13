@@ -1,25 +1,25 @@
-# ניקוי (חובה)
+# Cleanup (required)
 
 ```bash
 scripts/cleanup.sh
 ```
 
-הסקריפט מוחק לפי הסדר:
+The script deletes, in order:
 
-1. ECS: עוצר tasks, מוחק את ה-cluster ואת ה-task definitions.
-2. ECR: מוחק את ה-repository עם ה-images.
-3. S3: מרוקן את באקט הדוחות. CloudFormation לא מוחק באקט שיש בו קבצים.
-4. CloudFormation: `sam delete` מוחק את כל השאר.
+1. ECS: stops tasks, deletes the cluster and the task definitions.
+2. ECR: deletes the repository and its images.
+3. S3: empties the reports bucket. CloudFormation won't delete a bucket that still has files in it.
+4. CloudFormation: `sam delete` removes everything else.
 
-!!! question "למה דווקא בסדר הזה?"
-    כל מה שיצרנו ב-CLI לא מוכר ל-CloudFormation, ולכן לא יימחק איתו.
-    זה עוד מחיר של "חלק ב-IaC, חלק ידני": **מישהו צריך לזכור**.
+!!! question "Why in this order?"
+    Everything we created with the CLI is unknown to CloudFormation, so it won't be deleted with the stack.
+    That's another cost of "part IaC, part manual": **someone has to remember**.
 
-## בדיקה
+## Verify
 
-- **CloudFormation → Stacks:** אין `uptime-monitor`.
-- **ECR:** אין `uptime-report`.
-- **ECS → Clusters:** אין `uptime`.
-- **Codespaces:** Stop (או Delete) ל-Codespace.
+- **CloudFormation → Stacks:** no `uptime-monitor`.
+- **ECR:** no `uptime-report`.
+- **ECS → Clusters:** no `uptime`.
+- **Codespaces:** Stop (or Delete) your Codespace.
 
-Billing מתעדכן עד 24 שעות אחורה. ה-Zero spend budget יתריע אם משהו נשאר.
+Billing can lag up to 24 hours. The Zero spend budget will alert you if anything is left.
