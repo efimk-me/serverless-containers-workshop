@@ -142,10 +142,10 @@ python scripts/load.py 50
 
 === "My account is limited to 10"
 
-    With 50 concurrent calls you'll see non-200 codes. Those are requests that were dropped because you hit the ceiling of **the whole account**.
+    With 50 concurrent calls you'll see `500` codes next to the `200`s. Those are requests that were dropped because you hit the ceiling of **the whole account**.
     In production, that ceiling is shared by every function. One busy function can take down all the others.
 
-=== "My account is limited to 1000"
+=== "My limit is in the hundreds (or 1000)"
 
     Everything will pass. Let's simulate a small account with **reserved concurrency** on the function:
 
@@ -155,7 +155,16 @@ python scripts/load.py 50
     aws lambda delete-function-concurrency --function-name $API_FN
     ```
 
+    Expect something like `{500: 17, 200: 3}`: three requests ran, the rest were throttled.
+
     Reserved concurrency is both a **guarantee** (the function always has capacity) and a **brake** (it can't starve the others, or the DB behind it).
+
+!!! note "Why 500 and not 429?"
+    Lambda answers a throttle with 429, but API Gateway (REST) turns any Lambda error into `500 Internal server error` for the client. The client can't tell "you're sending too much" from "the code crashed". That's one more reason to rate limit **at the gateway** (our usage plan), where a real `429` is returned before Lambda runs. See it yourself (the usage plan allows 5/s, burst 10):
+
+    ```bash
+    for i in $(seq 40); do curl -s -o /dev/null -w "%{http_code}\n" $API_URL/sites -H "x-api-key: $API_KEY" & done | sort | uniq -c
+    ```
 
 In the console: **Lambda → api function → Monitor → Concurrent executions / Throttles**.
 

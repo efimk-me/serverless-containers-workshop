@@ -77,20 +77,24 @@ source scripts/env.sh
 
 ## 3. Don't wait 5 minutes
 
-Invoke the checker by hand, exactly as the Scheduler would:
+The Scheduler already ran once, right at deploy time. So add a fresh site that's guaranteed to be down, then invoke the checker by hand, exactly as the Scheduler would:
 
 ```bash
+curl -s -X POST $API_URL/sites -H "x-api-key: $API_KEY" -d '{"url": "https://down-for-the-demo.invalid"}'
 aws lambda invoke --function-name $CHECKER_FN /tmp/out.json && cat /tmp/out.json
 curl -s $API_URL/sites -H "x-api-key: $API_KEY"
 ```
 
-The non-existent site moved to `DOWN`, which is a status change. Did the event reach the notifier?
+The new site moved from `UNKNOWN` to `DOWN`, which is a status change. Did the event reach the notifier?
 
 ```bash
 sam logs --stack-name uptime-monitor -n NotifierFunction --start-time '5min ago'
 ```
 
-You should see `🔴 SiteDown`.
+You should see `🔴 SiteDown` (logs can take ~10 seconds to show up).
+
+!!! tip "Nothing there?"
+    The first automatic run at deploy time may have fired before the rule was active, and that event was lost. Events only go out on a **change**, so add another `.invalid` site and invoke again. Notice what this teaches: an event that was published when nobody was listening is gone.
 
 !!! question "Run the checker again. Is there another event?"
     No. The status didn't change. That's decision 2.3 in action.

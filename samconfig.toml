@@ -3,6 +3,7 @@ version = 0.1
 
 [default.global.parameters]
 stack_name = "uptime-monitor"
+region = "eu-central-1"      # pinned, so a different default region in your profile can't send the stack elsewhere
 
 [default.deploy.parameters]
 capabilities = "CAPABILITY_IAM"
