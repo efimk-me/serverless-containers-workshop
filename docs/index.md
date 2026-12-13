@@ -43,7 +43,7 @@ flowchart LR
 
 | Time | What |
 |---|---|
-| 0:00 – 0:20 | [Part A: Theory](theory.md). The service map and the right questions |
+| 0:00 – 0:20 | [Part A: Theory](theory.md) ([slides](slides/index.html)). The service map and the right questions |
 | 0:20 – 0:50 | [Stage 1: API + Lambda](stages/1-api.md) |
 | 0:50 – 1:05 | ☕ Break |
 | 1:05 – 1:25 | [Stage 2: Events & schedules](stages/2-events.md) |

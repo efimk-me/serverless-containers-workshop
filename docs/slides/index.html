@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 7 · Serverless & Containers · Slides</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.2.1/dist/reset.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.2.1/dist/reveal.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1d1530; --muted: #6b6380; --bg: #fbfaff; --line: #e4def3;
+    --purple: #6a3fc0; --purple-soft: #ede7f6;
+    --amber: #f2a900; --amber-soft: #fff6dc;
+    --teal: #00897b; --teal-soft: #e0f2f1;
+    --red: #d6455d; --red-soft: #fdebee;
+    --green: #2e9d5b; --green-soft: #e6f5ec;
+  }
+  .reveal-viewport { background: var(--bg); }
+  .reveal { font-family: Inter, system-ui, sans-serif; font-size: 34px; color: var(--ink); }
+  .reveal .slides { text-align: left; }
+  .reveal .slides section { height: 100%; padding: 0 20px; box-sizing: border-box; }
+  .reveal h1, .reveal h2, .reveal h3 { font-family: Inter, sans-serif; color: var(--ink); letter-spacing: -.02em; margin: 0 0 .5em; }
+  .reveal h1 { font-size: 2.3em; font-weight: 800; line-height: 1.05; }
+  .reveal h2 { font-size: 1.45em; font-weight: 800; }
+  .reveal h3 { font-size: .9em; font-weight: 700; }
+  .reveal p { margin: 0 0 .6em; line-height: 1.35; }
+  .reveal ul { margin: 0 0 0 1em; }
+  .reveal li { margin: .35em 0; line-height: 1.3; }
+  .reveal code, .mono { font-family: "JetBrains Mono", monospace; font-size: .85em; }
+  .reveal code { background: var(--purple-soft); color: var(--purple); padding: .05em .3em; border-radius: 6px; }
+  .muted { color: var(--muted); }
+  .kicker { text-transform: uppercase; letter-spacing: .14em; font-size: .5em; font-weight: 700; color: var(--purple); margin-bottom: .8em; }
+  .small { font-size: .7em; }
+  .tiny { font-size: .55em; }
+  strong { color: var(--purple); }
+
+  /* section dividers */
+  section.divider { display: flex !important; flex-direction: column; justify-content: center; }
+  section.divider h1 { font-size: 2.6em; }
+  section.divider .num { font-size: 5em; font-weight: 800; color: var(--purple-soft); line-height: 1; margin-bottom: -.15em; }
+
+  /* tables */
+  .reveal table { border-collapse: collapse; width: 100%; font-size: .62em; margin: 0; }
+  .reveal th { text-align: left; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; font-size: .8em; border-bottom: 2px solid var(--line); padding: .5em .6em; }
+  .reveal td { border-bottom: 1px solid var(--line); padding: .6em .6em; vertical-align: top; }
+  .reveal td:first-child { font-weight: 700; white-space: nowrap; }
+
+  /* boxes & diagrams */
+  .row { display: flex; gap: 22px; align-items: stretch; }
+  .col { flex: 1; }
+  .box { border: 2px solid var(--line); background: #fff; border-radius: 16px; padding: 18px 22px; }
+  .box h3 { margin-bottom: .3em; }
+  .box p { font-size: .62em; color: var(--muted); margin: 0; }
+  .box.purple { border-color: var(--purple); background: var(--purple-soft); }
+  .box.amber { border-color: var(--amber); background: var(--amber-soft); }
+  .box.teal { border-color: var(--teal); background: var(--teal-soft); }
+  .box.red { border-color: var(--red); background: var(--red-soft); }
+  .box.green { border-color: var(--green); background: var(--green-soft); }
+  .arrow { align-self: center; font-size: 1.1em; color: var(--muted); flex: 0 0 auto; }
+  .flow { display: flex; align-items: center; gap: 14px; }
+  .node { border: 2px solid var(--line); background: #fff; border-radius: 12px; padding: 10px 16px; font-size: .55em; font-weight: 700; text-align: center; }
+  .node small { display: block; font-weight: 500; color: var(--muted); }
+  .node.p { border-color: var(--purple); background: var(--purple-soft); }
+  .node.a { border-color: var(--amber); background: var(--amber-soft); }
+  .node.t { border-color: var(--teal); background: var(--teal-soft); }
+  .node.bus { border-radius: 40px; border-style: dashed; }
+  .edge { color: var(--muted); font-size: .5em; text-align: center; }
+
+  /* spectrum */
+  .spectrum { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 10px; }
+  .spectrum .box { padding: 16px; }
+  .spectrum .bar { height: 12px; border-radius: 6px; background: var(--red); margin: 12px 0 6px; }
+  .spectrum-axis { display: flex; justify-content: space-between; font-size: .5em; color: var(--muted); font-weight: 600; margin-top: 18px; border-top: 2px solid var(--line); padding-top: 8px; }
+
+  /* big numbers */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+  .stat { background: #fff; border: 2px solid var(--line); border-radius: 16px; padding: 22px 18px; }
+  .stat .v { font-size: 1.6em; font-weight: 800; color: var(--purple); line-height: 1; }
+  .stat .l { font-size: .5em; font-weight: 700; margin-top: 10px; text-transform: uppercase; letter-spacing: .06em; }
+  .stat .d { font-size: .48em; color: var(--muted); margin-top: 8px; line-height: 1.35; }
+
+  /* formula */
+  .formula { font-size: 1.25em; font-weight: 800; text-align: center; background: var(--purple); color: #fff; border-radius: 18px; padding: 26px; margin: 10px 0 30px; letter-spacing: -.01em; }
+  .formula span { opacity: .7; font-weight: 500; }
+
+  /* cold start timeline */
+  .timeline { display: flex; height: 70px; border-radius: 12px; overflow: hidden; font-size: .5em; font-weight: 700; margin: 8px 0 4px; }
+  .timeline div { display: flex; align-items: center; justify-content: center; color: #fff; }
+  .tl-label { font-size: .5em; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
+
+  /* image layers */
+  .layers { display: flex; flex-direction: column-reverse; gap: 6px; }
+  .layer { border-radius: 10px; padding: 10px 16px; font-size: .5em; display: flex; justify-content: space-between; font-family: "JetBrains Mono", monospace; }
+  .layer span:last-child { color: var(--muted); }
+
+  .question { background: var(--amber-soft); border-left: 8px solid var(--amber); border-radius: 12px; padding: 26px 30px; font-size: 1.05em; font-weight: 700; line-height: 1.3; }
+  .question .tag { display: block; font-size: .45em; text-transform: uppercase; letter-spacing: .14em; color: #9a6a00; margin-bottom: 10px; }
+  .statement { font-size: 1.7em; font-weight: 800; line-height: 1.1; letter-spacing: -.02em; }
+  .pill { display: inline-block; font-size: .45em; font-weight: 700; padding: .3em .8em; border-radius: 999px; background: var(--purple-soft); color: var(--purple); margin-right: 6px; }
+  .reveal .slide-number { background: transparent; color: var(--muted); font-family: Inter; font-size: 14px; }
+  .reveal .progress { color: var(--purple); height: 4px; }
+  .footer { position: fixed; left: 24px; bottom: 16px; font-size: 13px; color: var(--muted); z-index: 10; font-family: Inter; }
+  .footer a { color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="footer">Session 7 · Serverless &amp; Containers · <a href="../theory/">written version</a> · press <b>S</b> for speaker notes</div>
+<div class="reveal"><div class="slides">
+
+<!-- ============ OPENING ============ -->
+<section class="divider">
+  <div class="kicker">Cloud course · Session 7</div>
+  <h1>Serverless<br>&amp; Containers</h1>
+  <p class="muted" style="font-size:.8em">Today we don't write code.<br>Today we decide <strong>where code runs</strong>, <strong>what triggers it</strong>, and <strong>what each decision costs</strong>.</p>
+  <aside class="notes">~1 min. Set the frame: code is cheap now, AI writes it. What's expensive is picking the wrong place to run it. Everything today is about trade-offs.</aside>
+</section>
+
+<section>
+  <div class="kicker">What we'll build</div>
+  <h2>Uptime Monitor</h2>
+  <div class="flow" style="margin-bottom:18px">
+    <div class="node">curl<small>user</small></div><div class="edge">→<br>API key</div>
+    <div class="node p">API Gateway</div><div class="edge">→</div>
+    <div class="node p">λ api</div><div class="edge">→</div>
+    <div class="node p">DynamoDB<small>sites</small></div>
+  </div>
+  <div class="flow" style="margin-bottom:18px">
+    <div class="node a">Scheduler<small>every 5 min</small></div><div class="edge">→</div>
+    <div class="node a">λ checker</div><div class="edge">→<br>SiteDown</div>
+    <div class="node a bus">Event Bus</div><div class="edge">→<br>rule</div>
+    <div class="node a">λ notifier</div>
+  </div>
+  <div class="flow">
+    <div class="node t">Dockerfile</div><div class="edge">→</div>
+    <div class="node t">ECR</div><div class="edge">→</div>
+    <div class="node t">Fargate task<small>40-min report</small></div><div class="edge">→</div>
+    <div class="node t">S3<small>report.html</small></div>
+  </div>
+  <aside class="notes">One system, three stages, each color is a stage. Every service is here because the system needed it. Point out: stage 1 purple = request/response, stage 2 amber = no user involved, stage 3 teal = long job.</aside>
+</section>
+
+<!-- ============ SPECTRUM ============ -->
+<section class="divider">
+  <div class="num">01</div>
+  <h1>How much control<br>do you want to buy?</h1>
+</section>
+
+<section>
+  <div class="kicker">The compute spectrum</div>
+  <h2>Who manages what</h2>
+  <div class="spectrum">
+    <div class="box red"><h3>EC2</h3><p>You manage: OS, patches, scaling, capacity, the code</p><div class="bar" style="width:100%"></div></div>
+    <div class="box amber"><h3>ECS on EC2</h3><p>You manage: the servers under the containers, the image</p><div class="bar" style="width:72%;background:var(--amber)"></div></div>
+    <div class="box teal"><h3>ECS Fargate</h3><p>You manage: the image and the task size</p><div class="bar" style="width:45%;background:var(--teal)"></div></div>
+    <div class="box green"><h3>Lambda</h3><p>You manage: the function code</p><div class="bar" style="width:20%;background:var(--green)"></div></div>
+  </div>
+  <div class="spectrum-axis"><span>◀ more control</span><span>your operational work (bar)</span><span>less to run ▶</span></div>
+  <aside class="notes">Walk left to right. The bar is how much you operate. Ask: who has patched an OS at 2am? That's the left side.</aside>
+</section>
+
+<section>
+  <div class="kicker">Moving right means</div>
+  <div class="row" style="margin-top:20px">
+    <div class="box col green fragment"><h3>Less ops</h3><p>No servers, no patching, no capacity planning</p></div>
+    <div class="box col red fragment"><h3>Less control</h3><p>Limits on run time, memory, networking, runtime</p></div>
+    <div class="box col purple fragment"><h3>Different pricing</h3><p>Pay for actual use, not for the time a server is on</p></div>
+  </div>
+  <p class="statement fragment" style="margin-top:50px">There is no "right" end.<br><span class="muted">There is a fit to the work.</span></p>
+  <aside class="notes">Key message of the whole session. Repeat it at the end.</aside>
+</section>
+
+<!-- ============ LAMBDA ============ -->
+<section class="divider">
+  <div class="num">02</div>
+  <h1>Lambda</h1>
+  <p class="muted">An event comes in, a function runs, a result goes out.</p>
+</section>
+
+<section>
+  <div class="kicker">Lambda · triggers</div>
+  <h2>Three ways to invoke</h2>
+  <table>
+    <tr><th>Type</th><th>Examples</th><th>Who waits?</th><th>On failure</th></tr>
+    <tr><td>Synchronous</td><td>API Gateway, Function URL, ALB</td><td>The caller</td><td>Error goes back to the caller</td></tr>
+    <tr><td>Asynchronous</td><td>EventBridge, S3, SNS</td><td>Nobody</td><td>AWS retries ×2, then DLQ / destination</td></tr>
+    <tr><td>Polling</td><td>SQS, Kinesis, DynamoDB Streams</td><td>Nobody</td><td>Message returns to the queue</td></tr>
+  </table>
+  <aside class="notes">The trigger type decides your error handling. Sync = caller handles it. Async = you must plan for retries and duplicates.</aside>
+</section>
+
+<section>
+  <div class="question"><span class="tag">Question for the class</span>A user clicks <u>Pay</u>.<br>Sync or async trigger for the charge?<br><span class="muted" style="font-weight:500;font-size:.75em">What does each choice cost you?</span></div>
+  <aside class="notes">Let them argue 1-2 min. Sync: user sees the result, but the payment provider's latency is now your latency, and a timeout is ambiguous. Async: resilient, but the UI needs "processing" state and you must be idempotent.</aside>
+</section>
+
+<section>
+  <div class="kicker">Lambda · limits</div>
+  <h2>The limits that shape architecture</h2>
+  <div class="stats">
+    <div class="stat"><div class="v">15 min</div><div class="l">Max run time</div><div class="d">Longer? Split it, or move to a container</div></div>
+    <div class="stat"><div class="v">10 GB</div><div class="l">Max memory</div><div class="d">Memory also buys CPU, proportionally</div></div>
+    <div class="stat"><div class="v">6 MB</div><div class="l">Sync payload</div><div class="d">Big files go through S3, not the function</div></div>
+    <div class="stat"><div class="v">1000</div><div class="l">Account concurrency</div><div class="d">Shared by all functions. New accounts: sometimes 10</div></div>
+  </div>
+  <aside class="notes">Don't memorize. Each of these numbers forces a design decision. 15 min comes back in stage 3. The concurrency number comes back in 10 minutes.</aside>
+</section>
+
+<section>
+  <div class="kicker">Lambda · cold start</div>
+  <h2>Cold vs warm</h2>
+  <div class="tl-label">Cold request</div>
+  <div class="timeline">
+    <div style="flex:3;background:#b9a6e0">create microVM + download code</div>
+    <div style="flex:3;background:var(--purple)">INIT: imports, clients, globals</div>
+    <div style="flex:1.2;background:var(--teal)">handler()</div>
+  </div>
+  <div class="tl-label" style="margin-top:20px">Warm request</div>
+  <div class="timeline" style="width:17%">
+    <div style="flex:1;background:var(--teal)">handler()</div>
+  </div>
+  <div class="row small" style="margin-top:30px">
+    <div class="col"><b>Python:</b> usually 100ms – 1s</div>
+    <div class="col"><b>Hurts when:</b> user-facing API + sparse traffic</div>
+    <div class="col"><b>Fix:</b> lean init, Provisioned Concurrency, SnapStart</div>
+  </div>
+  <aside class="notes">INIT runs once per environment, then reused. That's why we create the boto3 client outside the handler. In stage 1 they'll see instance_age and invocation counts live.</aside>
+</section>
+
+<section>
+  <div class="kicker">Lambda · concurrency</div>
+  <h2>The one formula worth remembering</h2>
+  <div class="formula">concurrency = requests/sec <span>×</span> duration (sec)</div>
+  <div class="row">
+    <div class="box col"><h3>100 rps × 0.2s</h3><p style="font-size:1.2em;color:var(--purple);font-weight:800">= 20 environments</p></div>
+    <div class="box col red"><h3>100 rps × 2s</h3><p style="font-size:1.2em;color:var(--red);font-weight:800">= 200 environments</p></div>
+  </div>
+  <p class="fragment" style="margin-top:30px">The <strong>slow</strong> function eats concurrency, not the popular one.<br><span class="muted small">Hit the ceiling → throttling. You'll see it in stage 1.</span></p>
+  <aside class="notes">Most important slide in the Lambda section. Ask: a function calls a slow 3rd-party API that goes from 200ms to 5s. What happens to your whole account? (25× more concurrency, other functions throttle.)</aside>
+</section>
+
+<!-- ============ API GATEWAY ============ -->
+<section class="divider">
+  <div class="num">03</div>
+  <h1>API Gateway</h1>
+  <p class="muted">The front door: routing, auth and rate limits happen before your code.</p>
+</section>
+
+<section>
+  <div class="kicker">API Gateway · options</div>
+  <h2>Three front doors</h2>
+  <table>
+    <tr><th>Option</th><th>When</th><th>Per million requests</th></tr>
+    <tr><td>REST API</td><td>API keys, usage plans, WAF, transformations</td><td>~$3.50</td></tr>
+    <tr><td>HTTP API</td><td>Most new APIs. Built-in JWT auth</td><td>~$1.00</td></tr>
+    <tr><td>Function URL</td><td>One simple endpoint for one function, no gateway</td><td>Free (Lambda only)</td></tr>
+  </table>
+  <p class="small muted" style="margin-top:24px">We'll use REST in the workshop, for the API keys. That's a trade-off too.</p>
+  <aside class="notes">Same functionality, 3.5× price gap. Choose features, not names.</aside>
+</section>
+
+<section>
+  <div class="kicker">API Gateway · auth</div>
+  <p class="statement">An API key is <span style="color:var(--red)">not</span> authentication.</p>
+  <table style="margin-top:30px">
+    <tr><td>API key</td><td><b>Identifies</b> a client for quotas and rate limits. Leaked key = full access, no expiry</td></tr>
+    <tr><td>IAM (SigV4)</td><td>AWS service ↔ AWS service</td></tr>
+    <tr><td>JWT / Cognito</td><td>End users. Token checked at the gateway, before your code</td></tr>
+    <tr><td>Lambda authorizer</td><td>Custom logic, e.g. check against an external system</td></tr>
+  </table>
+  <aside class="notes">Common interview trap. API keys are for metering. Also mention: a 403 from the gateway means Lambda never ran, and you never paid for it.</aside>
+</section>
+
+<!-- ============ EVENTBRIDGE ============ -->
+<section class="divider">
+  <div class="num">04</div>
+  <h1>EventBridge</h1>
+  <p class="muted">Code that runs when no user clicks anything.</p>
+</section>
+
+<section>
+  <div class="kicker">EventBridge · two faces</div>
+  <div class="row" style="margin-top:10px">
+    <div class="box col amber">
+      <h3>⏰ Scheduler · by time</h3>
+      <p style="font-size:.6em"><code>rate(5 minutes)</code> · <code>cron(0 8 * * ? *)</code> with a time zone</p>
+      <p style="margin-top:12px;font-size:.6em">Replaces the cron job that lived on a server and died with it.</p>
+    </div>
+    <div class="box col purple">
+      <h3>📣 Event Bus · by event</h3>
+      <p style="font-size:.6em">A component publishes a fact. Rules match patterns and route to targets.</p>
+      <p style="margin-top:12px;font-size:.6em"><b style="color:var(--ink)">The publisher doesn't know who's listening.</b></p>
+    </div>
+  </div>
+  <aside class="notes">Same service name, two very different ideas. Time-based trigger vs decoupling between components.</aside>
+</section>
+
+<section>
+  <div class="kicker">EventBridge · fan-out</div>
+  <h2>One fact, many consumers</h2>
+  <div class="flow" style="justify-content:center;margin-top:20px">
+    <div class="node a">λ checker</div>
+    <div class="edge">→<br><span class="mono">SiteDown</span></div>
+    <div class="node a bus" style="padding:20px 26px">Event Bus</div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="flow"><div class="edge">→ rule</div><div class="node">λ notifier</div></div>
+      <div class="flow fragment"><div class="edge">→ rule</div><div class="node">open ticket</div></div>
+      <div class="flow fragment"><div class="edge">→ rule</div><div class="node">archive / analytics</div></div>
+    </div>
+  </div>
+  <div class="question fragment" style="margin-top:36px;font-size:.8em"><span class="tag">Question</span>Why not just call the notifier directly from the checker? What do you gain, what do you lose?</div>
+  <aside class="notes">Gain: add consumers with zero changes to the checker. Lose: harder to trace, no ordering, at-least-once delivery means duplicates.</aside>
+</section>
+
+<!-- ============ CONTAINERS ============ -->
+<section class="divider">
+  <div class="num">05</div>
+  <h1>Containers</h1>
+  <p class="muted">Image · Dockerfile · Registry</p>
+</section>
+
+<section>
+  <div class="kicker">Containers · image</div>
+  <div class="row">
+    <div class="col" style="flex:1.1">
+      <h2>An image is<br>a stack of layers</h2>
+      <p class="small">Each Dockerfile instruction adds a read-only layer.<br>Layers are cached and shared.</p>
+      <p class="small"><strong>Put what changes least at the bottom.</strong></p>
+    </div>
+    <div class="col layers">
+      <div class="layer" style="background:#e9e6f2"><span>FROM python:3.12-slim</span><span>~50MB</span></div>
+      <div class="layer" style="background:#ede7f6"><span>RUN useradd app</span><span>rarely</span></div>
+      <div class="layer" style="background:#e0f2f1"><span>COPY requirements.txt</span><span>sometimes</span></div>
+      <div class="layer" style="background:#e0f2f1"><span>RUN pip install</span><span>sometimes</span></div>
+      <div class="layer" style="background:#fff6dc"><span>COPY report.py</span><span>every commit</span></div>
+    </div>
+  </div>
+  <aside class="notes">Read bottom to top. If code were copied before pip install, every code change would reinstall all dependencies. They'll see the cache hit live in stage 3.</aside>
+</section>
+
+<section>
+  <div class="kicker">Containers · vocabulary</div>
+  <table>
+    <tr><td>Image</td><td>Frozen filesystem: base OS, runtime, dependencies, code</td></tr>
+    <tr><td>Dockerfile</td><td>The recipe for building the image</td></tr>
+    <tr><td>Container</td><td>A running image. An isolated process</td></tr>
+    <tr><td>Registry (ECR)</td><td>Where images live. GitHub, for images</td></tr>
+    <tr><td>Tag vs digest</td><td><code>v1</code> is a name you can move. <code>sha256:…</code> is content that never changes</td></tr>
+  </table>
+  <aside class="notes">Tag vs digest is a production point: immutable tags or deploy by digest, otherwise "v1" can silently change.</aside>
+</section>
+
+<section>
+  <div class="kicker">Containers · the architectural idea</div>
+  <h2>Build once, run anywhere</h2>
+  <div class="flow" style="justify-content:center;margin-top:30px">
+    <div class="node t" style="font-size:.7em;padding:20px">image<small>uptime-report:v1</small></div>
+    <div class="edge" style="font-size:.8em">→</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="node">your laptop</div><div class="node t">ECS Fargate</div>
+      <div class="node">Kubernetes (EKS)</div><div class="node p">Lambda<small>container image ≤ 10GB</small></div>
+    </div>
+  </div>
+  <p class="statement" style="font-size:1em;margin-top:40px;text-align:center">The image is the unit of packaging.<br><span class="muted">Where it runs is a separate decision.</span></p>
+  <aside class="notes">This decouples packaging from compute choice. Config comes from env vars, so the image is identical everywhere.</aside>
+</section>
+
+<!-- ============ ECS / FARGATE ============ -->
+<section class="divider">
+  <div class="num">06</div>
+  <h1>ECS &amp; Fargate</h1>
+  <p class="muted">Run a container without managing a server.</p>
+</section>
+
+<section>
+  <div class="kicker">ECS · vocabulary</div>
+  <table>
+    <tr><td>Cluster</td><td>A logical boundary. On Fargate it's almost empty: no servers in it</td></tr>
+    <tr><td>Task definition</td><td>The contract: image, CPU, memory, env vars, IAM roles, logs</td></tr>
+    <tr><td>Task</td><td>One run of a task definition. Ends when the process exits</td></tr>
+    <tr><td>Service</td><td>"Keep N tasks alive at all times". Web servers, workers</td></tr>
+    <tr><td>Launch type</td><td><b>Fargate</b>: AWS runs the servers. <b>EC2</b>: you do, and pay less at steady load</td></tr>
+  </table>
+  <aside class="notes">Task = batch job (our report). Service = long-running (web). That distinction is decision 3.2 in the workshop.</aside>
+</section>
+
+<section>
+  <div class="kicker">Fargate · what changes vs Lambda</div>
+  <div class="stats">
+    <div class="stat"><div class="v">∞</div><div class="l">Run time</div><div class="d">No 15-minute ceiling</div></div>
+    <div class="stat"><div class="v">16 / 120</div><div class="l">vCPU / GB</div><div class="d">Much bigger than Lambda</div></div>
+    <div class="stat"><div class="v">30–60s</div><div class="l">Startup</div><div class="d">Pull image + start. Not milliseconds</div></div>
+    <div class="stat"><div class="v">$0</div><div class="l">Free tier</div><div class="d">None. Billed per second for what you allocate</div></div>
+  </div>
+  <aside class="notes">Everything you gain (time, size) you pay for in startup and cost. That's the trade-off they'll feel in stage 3.</aside>
+</section>
+
+<!-- ============ CLOSE ============ -->
+<section>
+  <div class="kicker">Keep asking these four questions</div>
+  <h2>Before you pick compute</h2>
+  <div class="row" style="flex-wrap:wrap">
+    <div class="box col purple fragment" style="min-width:40%"><h3>1 · What triggers it?</h3><p>A user, a clock, or an event?</p></div>
+    <div class="box col purple fragment" style="min-width:40%"><h3>2 · How long does it run?</h3><p>Milliseconds, minutes, or forever?</p></div>
+    <div class="box col purple fragment" style="min-width:40%"><h3>3 · What does traffic look like?</h3><p>Spiky, sparse, or steady and high?</p></div>
+    <div class="box col purple fragment" style="min-width:40%"><h3>4 · Who pays for idle time?</h3><p>You, or AWS?</p></div>
+  </div>
+  <aside class="notes">These four questions drive every purple decision box in the workshop. We'll answer them again in stage 4 with the decision table.</aside>
+</section>
+
+<section class="divider">
+  <div class="kicker">Let's build</div>
+  <h1>Open your Codespace</h1>
+  <p class="mono" style="font-size:.7em;background:#1d1530;color:#fff;border-radius:12px;padding:18px 24px;display:inline-block">scripts/check-env.sh</p>
+  <p class="muted small" style="margin-top:20px">having-fun-serverless.github.io/serverless-containers-workshop</p>
+  <aside class="notes">Everyone runs check-env. Anyone with a red ✘ pairs up with a neighbor. Then stage 1.</aside>
+</section>
+
+</div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.2.1/dist/reveal.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.2.1/plugin/notes/notes.js"></script>
+<script>
+  Reveal.initialize({
+    hash: true, slideNumber: 'c/t', controls: true, progress: true, center: false,
+    width: 1280, height: 720, margin: 0.06, transition: 'fade', transitionSpeed: 'fast',
+    plugins: [RevealNotes]
+  });
+</script>
+</body>
+</html>

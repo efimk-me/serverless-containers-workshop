@@ -1,5 +1,8 @@
 # Part A: Theory <span class="time-badge">20 min</span>
 
+!!! tip "Presenting in class?"
+    This part also exists as a slide deck: [**Open the slides**](slides/index.html){ target=_blank }. Press **F** for full screen, **S** for speaker notes, and add `?print-pdf` to the URL to export a PDF.
+
 The goal here isn't to memorize parameters.
 The goal is to learn the **questions** an architect asks before choosing where code runs.
 
