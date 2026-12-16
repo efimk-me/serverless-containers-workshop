@@ -44,7 +44,7 @@ flowchart LR
 | Time | What |
 |---|---|
 | 0:00 – 0:25 | [Part A: Theory](theory.md) ([slides](slides/index.html)). The service map and the right questions, with a ✋ stop after every section |
-| 0:25 – 0:50 | [Stage 1: API + Lambda](stages/1-api.md) |
+| 0:25 – 0:50 | Part B: Hands-on ([slides](slides/hands-on.html)). [Stage 1: API + Lambda](stages/1-api.md) |
 | 0:50 – 1:05 | ☕ Break |
 | 1:05 – 1:25 | [Stage 2: Events & schedules](stages/2-events.md) |
 | 1:25 – 1:50 | [Stage 3: Containers & Fargate](stages/3-containers.md) |

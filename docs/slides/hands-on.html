@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 7 · Hands-on · Slides</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.2.1/dist/reset.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.2.1/dist/reveal.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1d1530; --muted: #6b6380; --bg: #fbfaff; --line: #e4def3;
+    --purple: #6a3fc0; --purple-soft: #ede7f6;
+    --amber: #f2a900; --amber-soft: #fff6dc;
+    --teal: #00897b; --teal-soft: #e0f2f1;
+    --red: #d6455d; --red-soft: #fdebee;
+    --green: #2e9d5b; --green-soft: #e6f5ec;
+  }
+  .reveal-viewport { background: var(--bg); }
+  .reveal { font-family: Inter, system-ui, sans-serif; font-size: 34px; color: var(--ink); }
+  .reveal .slides { text-align: left; }
+  .reveal .slides section { height: 100%; padding: 0 20px; box-sizing: border-box; }
+  .reveal h1, .reveal h2, .reveal h3 { font-family: Inter, sans-serif; color: var(--ink); letter-spacing: -.02em; margin: 0 0 .5em; }
+  .reveal h1 { font-size: 2.3em; font-weight: 800; line-height: 1.05; }
+  .reveal h2 { font-size: 1.45em; font-weight: 800; }
+  .reveal h3 { font-size: .9em; font-weight: 700; }
+  .reveal p { margin: 0 0 .6em; line-height: 1.35; }
+  .reveal ul { margin: 0 0 0 1em; }
+  .reveal li { margin: .35em 0; line-height: 1.3; }
+  .reveal code, .mono { font-family: "JetBrains Mono", monospace; font-size: .85em; }
+  .reveal code { background: var(--purple-soft); color: var(--purple); padding: .05em .3em; border-radius: 6px; }
+  .muted { color: var(--muted); }
+  .kicker { text-transform: uppercase; letter-spacing: .14em; font-size: .5em; font-weight: 700; color: var(--purple); margin-bottom: .8em; }
+  .small { font-size: .7em; }
+  .tiny { font-size: .55em; }
+  strong { color: var(--purple); }
+
+  /* section dividers */
+  section.divider { display: flex !important; flex-direction: column; justify-content: center; }
+  section.divider h1 { font-size: 2.6em; }
+  section.divider .num { font-size: 5em; font-weight: 800; color: var(--purple-soft); line-height: 1; margin-bottom: -.15em; }
+
+  /* tables */
+  .reveal table { border-collapse: collapse; width: 100%; font-size: .62em; margin: 0; }
+  .reveal th { text-align: left; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; font-size: .8em; border-bottom: 2px solid var(--line); padding: .5em .6em; }
+  .reveal td { border-bottom: 1px solid var(--line); padding: .6em .6em; vertical-align: top; }
+  .reveal td:first-child { font-weight: 700; white-space: nowrap; }
+
+  /* boxes & diagrams */
+  .row { display: flex; gap: 22px; align-items: stretch; }
+  .col { flex: 1; }
+  .box { border: 2px solid var(--line); background: #fff; border-radius: 16px; padding: 18px 22px; }
+  .box h3 { margin-bottom: .3em; }
+  .box p { font-size: .62em; color: var(--muted); margin: 0; }
+  .box.purple { border-color: var(--purple); background: var(--purple-soft); }
+  .box.amber { border-color: var(--amber); background: var(--amber-soft); }
+  .box.teal { border-color: var(--teal); background: var(--teal-soft); }
+  .box.red { border-color: var(--red); background: var(--red-soft); }
+  .box.green { border-color: var(--green); background: var(--green-soft); }
+  .arrow { align-self: center; font-size: 1.1em; color: var(--muted); flex: 0 0 auto; }
+  .flow { display: flex; align-items: center; gap: 14px; }
+  .node { border: 2px solid var(--line); background: #fff; border-radius: 12px; padding: 10px 16px; font-size: .55em; font-weight: 700; text-align: center; }
+  .node small { display: block; font-weight: 500; color: var(--muted); }
+  .node.p { border-color: var(--purple); background: var(--purple-soft); }
+  .node.a { border-color: var(--amber); background: var(--amber-soft); }
+  .node.t { border-color: var(--teal); background: var(--teal-soft); }
+  .node.bus { border-radius: 40px; border-style: dashed; }
+  .edge { color: var(--muted); font-size: .5em; text-align: center; }
+
+  /* spectrum */
+  .spectrum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 30px; }
+  .spectrum .box { padding: 26px 24px; font-size: 1.3em; }
+  .spectrum .box p { line-height: 1.35; }
+  .spectrum .bar { height: 12px; border-radius: 6px; background: var(--red); margin: 12px 0 6px; }
+  .spectrum-axis { display: flex; justify-content: space-between; font-size: .6em; color: var(--muted); font-weight: 600; margin-top: 18px; border-top: 2px solid var(--line); padding-top: 8px; }
+
+  /* big numbers */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+  .stat { background: #fff; border: 2px solid var(--line); border-radius: 16px; padding: 22px 18px; }
+  .stat .v { font-size: 1.6em; font-weight: 800; color: var(--purple); line-height: 1; }
+  .stat .l { font-size: .5em; font-weight: 700; margin-top: 10px; text-transform: uppercase; letter-spacing: .06em; }
+  .stat .d { font-size: .48em; color: var(--muted); margin-top: 8px; line-height: 1.35; }
+
+
+  /* cold start timeline */
+  .timeline { display: flex; height: 70px; border-radius: 12px; overflow: hidden; font-size: .5em; font-weight: 700; margin: 8px 0 4px; }
+  .timeline div { display: flex; align-items: center; justify-content: center; color: #fff; }
+  .tl-label { font-size: .5em; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
+
+  /* image layers */
+  .layers { display: flex; flex-direction: column-reverse; gap: 6px; }
+  .layer { border-radius: 10px; padding: 10px 16px; font-size: .5em; display: flex; justify-content: space-between; font-family: "JetBrains Mono", monospace; }
+  .layer span:last-child { color: var(--muted); }
+
+  .question { background: var(--amber-soft); border-left: 8px solid var(--amber); border-radius: 12px; padding: 26px 30px; font-size: 1.05em; font-weight: 700; line-height: 1.3; }
+  .question .tag { display: block; font-size: .45em; text-transform: uppercase; letter-spacing: .14em; color: #9a6a00; margin-bottom: 10px; }
+  .statement { font-size: 1.7em; font-weight: 800; line-height: 1.1; letter-spacing: -.02em; }
+  .pill { display: inline-block; font-size: .45em; font-weight: 700; padding: .3em .8em; border-radius: 999px; background: var(--purple-soft); color: var(--purple); margin-right: 6px; }
+  .reveal .slide-number { background: transparent; color: var(--muted); font-family: Inter; font-size: 14px; }
+  .reveal .progress { color: var(--purple); height: 4px; }
+  .footer { position: fixed; left: 24px; bottom: 16px; font-size: 13px; color: var(--muted); z-index: 10; font-family: Inter; }
+  .footer a { color: var(--muted); }
+
+  /* "think of it as" analogy callout */
+  .analogy { background: var(--green-soft); border-left: 6px solid var(--green); border-radius: 10px; padding: 12px 18px; font-size: .6em; line-height: 1.35; margin-top: 18px; }
+  .analogy b { color: var(--green); text-transform: uppercase; letter-spacing: .1em; font-size: .8em; margin-right: 8px; }
+
+  /* STOP · your turn */
+  section.stop { display: flex !important; flex-direction: column; justify-content: center; }
+  section.stop .stop-tag { font-size: 1.6em; font-weight: 800; color: var(--red); letter-spacing: -.02em; line-height: 1; margin-bottom: .4em; }
+  section.stop .question { margin-bottom: 26px; }
+  section.stop .yours { font-size: .7em; color: var(--muted); border-top: 2px solid var(--line); padding-top: 16px; }
+  section.stop .yours b { color: var(--ink); }
+
+  /* "you are here" mini map */
+  .map { display: flex; flex-direction: column; gap: 8px; margin-top: 30px; font-size: .56em; font-weight: 700; }
+  .map .r { display: flex; gap: 8px; align-items: center; opacity: .28; }
+  .map .r.on { opacity: 1; }
+  .map .r span { border: 2px solid var(--line); border-radius: 8px; padding: 4px 10px; background: #fff; }
+  .map .r.s1 span { border-color: var(--purple); background: var(--purple-soft); }
+  .map .r.s2 span { border-color: var(--amber); background: var(--amber-soft); }
+  .map .r.s3 span { border-color: var(--teal); background: var(--teal-soft); }
+  .map .r .here { border: none; background: none; color: var(--red); }
+  .map span.hl { outline: 3px solid var(--red); outline-offset: 2px; }
+
+  /* welcome: stages + schedule */
+  .stages { display: grid; grid-template-columns: 1fr; gap: 16px; margin-top: 10px; }
+  .stage { display: grid; grid-template-columns: 140px 280px 1fr; gap: 20px; align-items: center; border: 2px solid var(--line); background: #fff; border-radius: 14px; padding: 18px 22px; font-size: .68em; }
+  .stage .n { font-weight: 800; font-size: 1.15em; }
+  .stage .w { color: var(--muted); font-weight: 600; }
+  .stage .q { font-weight: 700; line-height: 1.3; }
+  .stage.s1 { border-color: var(--purple); background: var(--purple-soft); } .stage.s1 .n { color: var(--purple); }
+  .stage.s2 { border-color: var(--amber); background: var(--amber-soft); } .stage.s2 .n { color: #9a6a00; }
+  .stage.s3 { border-color: var(--teal); background: var(--teal-soft); } .stage.s3 .n { color: var(--teal); }
+  .sched { display: flex; height: 150px; border-radius: 14px; overflow: hidden; margin: 40px 0 10px; font-size: .56em; font-weight: 700; }
+  .sched div { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; line-height: 1.2; padding: 0 4px; border-right: 2px solid #fff; }
+  .sched div small { font-weight: 500; opacity: .8; }
+  .sched-times { display: flex; font-size: .5em; color: var(--muted); font-weight: 700; }
+
+  /* serverless ladder: car analogy <-> AWS */
+  .ladder { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 22px; }
+  .rung { border: 2px solid var(--line); background: #fff; border-radius: 14px; padding: 22px 20px; display: flex; flex-direction: column; }
+  .rung .ico { font-size: 2.4em; line-height: 1; }
+  .rung .car { font-size: .78em; white-space: nowrap; font-weight: 800; margin-top: 6px; margin-bottom: 4px; }
+  .rung .why { font-size: .54em; color: var(--muted); line-height: 1.35; margin-top: 6px; min-height: 4.2em; }
+  .rung .aws { font-size: .8em; font-weight: 800; color: var(--purple); margin-top: 12px; padding-top: 10px; border-top: 2px dashed var(--line); }
+  .rung .aws small { display: block; font-weight: 500; color: var(--muted); font-size: .7em; margin-top: 2px; }
+  .rung .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 14px; }
+  .rung .chips span { font-size: .44em; font-weight: 700; padding: .25em .6em; border-radius: 999px; border: 1.5px solid var(--ink); }
+  .rung .chips span.aws-does { border-color: var(--line); color: #b7b0c8; text-decoration: line-through; }
+  .rung.r1 { border-color: var(--red); } .rung.r2 { border-color: var(--amber); } .rung.r3 { border-color: var(--teal); } .rung.r4 { border-color: var(--green); background: var(--green-soft); }
+  .ladder-axis { display: flex; justify-content: space-between; font-size: .52em; color: var(--muted); font-weight: 700; margin-top: 10px; }
+
+  /* meet the services */
+  .cast { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+  .actor { display: grid; grid-template-columns: 70px 1fr; grid-template-rows: auto 1fr; gap: 6px 16px; align-items: start; border: 2px solid var(--line); border-left-width: 10px; background: #fff; border-radius: 14px; padding: 18px 22px; }
+  .actor .ico { font-size: 1.8em; line-height: 1; grid-row: span 2; }
+  .actor .name { font-size: .9em; font-weight: 800; }
+  .actor .one { font-size: .64em; line-height: 1.35; }
+  .actor .like { font-size: .56em; color: var(--green); font-weight: 700; }
+  .actor.s1 { border-color: var(--purple); } .actor.s2 { border-color: var(--amber); } .actor.s3 { border-color: var(--teal); }
+  .actor.s4 { border-color: var(--green); background: var(--green-soft); } .actor.wide { grid-column: 1 / -1; }
+  .actor.s4 .ico { font-family: Inter, sans-serif; font-weight: 800; color: var(--green); text-align: center; }
+
+  /* three pillars of serverless */
+  .temple { margin: 18px auto 0; width: 92%; }
+  .roof { background: var(--purple); color: #fff; font-weight: 800; font-size: .9em; text-align: center; padding: 26px 0 12px; clip-path: polygon(50% 0, 100% 78%, 100% 100%, 0 100%, 0 78%); letter-spacing: .02em; }
+  .beam { height: 10px; background: var(--purple); opacity: .35; margin: 6px 0 14px; border-radius: 4px; }
+  .pillars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; padding: 0 3%; }
+  .pillar { background: #fff; border: 2px solid var(--purple); border-top-width: 10px; border-radius: 6px 6px 12px 12px; padding: 34px 20px 30px; text-align: center; min-height: 250px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; }
+  .pillar .ico { font-size: 3.6em; line-height: 1; }
+  .pillar h3 { font-size: 1.05em; margin: 22px 0 0; color: var(--purple); }
+  .pillar p { font-size: .62em; line-height: 1.4; margin: 0 0 12px; }
+  .pillar .taxi { font-size: .58em; font-weight: 700; margin-top: 18px; line-height: 1.3; background: #ffd23f; color: var(--ink); border-radius: 999px; padding: .35em .9em; }
+  .base { height: 14px; background: var(--purple-soft); border: 2px solid var(--purple); border-radius: 4px; margin-top: 12px; }
+
+  /* about me */
+  .about { display: grid; grid-template-columns: 1fr 300px; gap: 50px; align-items: center; margin-top: 10px; }
+  .about .facts { display: flex; flex-direction: column; gap: 34px; }
+  .about .fact { display: flex; align-items: center; gap: 22px; font-size: 1.1em; font-weight: 700; }
+  .about .fact .ico { font-size: 1.7em; width: 64px; text-align: center; }
+  .about .cover { width: 300px; height: 420px; border-radius: 6px 14px 14px 6px; box-shadow: 0 14px 34px rgba(29,21,48,.28); object-fit: cover; }
+  .about .cover.placeholder { background: linear-gradient(160deg, var(--purple), var(--ink)); color: #fff; display: flex; flex-direction: column; justify-content: center; padding: 30px; box-sizing: border-box; font-size: .8em; font-weight: 800; line-height: 1.2; border-left: 14px solid #4b2a8f; }
+  .about .cover.placeholder small { display: block; margin-top: 14px; font-size: .55em; font-weight: 600; opacity: .8; }
+
+  /* trigger lanes animation */
+  .lanes { display: flex; flex-direction: column; gap: 44px; margin-top: 30px; }
+  .lane { position: relative; height: 175px; border: 2px dashed var(--line); border-radius: 18px; background: #fff; }
+  .lane .node { position: absolute; top: 50%; transform: translate(-50%,-50%); width: 210px; padding: 14px 6px; border-radius: 14px; text-align: center; font-weight: 800; font-size: .7em; line-height: 1.2; border: 2px solid var(--line); background: #fff; z-index: 2; }
+  .lane .node .i { display: block; font-size: 1.9em; margin-bottom: 4px; }
+  .lane .n1 { left: 12%; } .lane .n2 { left: 50%; } .lane .n3 { left: 88%; }
+  .lane .apigw { border-color: var(--purple); background: var(--purple-soft); color: var(--purple); }
+  .lane .queue { border-color: var(--amber); background: var(--amber-soft); color: #8a6000; }
+  .lane .fn { border-color: var(--green); background: #e8f5e9; color: #1b5e20; }
+  .lane .track { position: absolute; top: 50%; left: 12%; right: 12%; height: 3px; background: var(--line); z-index: 1; }
+  .lane .dot { position: absolute; top: 50%; transform: translate(-50%,-50%); font-size: 1.5em; filter: drop-shadow(0 3px 4px rgba(0,0,0,.25)); z-index: 3; opacity: 0; }
+  .lane .badge { position: absolute; top: -20px; left: 22px; font-size: .55em; font-weight: 800; letter-spacing: .08em; padding: .25em .8em; border-radius: 999px; color: #fff; z-index: 4; }
+  .lane .badge.sync { background: var(--purple); } .lane .badge.async { background: #c98a00; }
+  .lane .status { position: absolute; left: 12%; bottom: 8px; transform: translateX(-50%); font-size: .5em; font-weight: 700; white-space: nowrap; opacity: 0; }
+  /* sync lane: request out, response back, caller waits the whole time */
+  .fragment.visible .lane-sync .req  { animation: trg-req 5s linear infinite; }
+  .fragment.visible .lane-sync .resp { animation: trg-resp 5s linear infinite; }
+  .fragment.visible .lane-sync .wait { animation: trg-wait 5s linear infinite; color: var(--purple); }
+  @keyframes trg-req  { 0% { left: 12%; opacity: 1; } 42% { left: 88%; opacity: 1; } 43%,100% { left: 88%; opacity: 0; } }
+  @keyframes trg-resp { 0%,47% { left: 88%; opacity: 0; } 48% { left: 88%; opacity: 1; } 90% { left: 12%; opacity: 1; } 91%,100% { left: 12%; opacity: 0; } }
+  @keyframes trg-wait { 0%,4% { opacity: 0; } 6%,88% { opacity: 1; } 90%,100% { opacity: 0; } }
+  /* async lane: message dropped in the queue, sender moves on, Lambda picks it up later */
+  .fragment.visible .lane-async .msg  { animation: trg-msg 5s linear infinite; }
+  .fragment.visible .lane-async .pick { animation: trg-pick 5s linear infinite; }
+  .fragment.visible .lane-async .done { animation: trg-done 5s linear infinite; color: #8a6000; }
+  @keyframes trg-msg  { 0% { left: 12%; opacity: 1; } 25% { left: 50%; opacity: 1; } 26%,100% { left: 50%; opacity: 0; } }
+  @keyframes trg-pick { 0%,49% { left: 50%; opacity: 0; } 50% { left: 50%; opacity: 1; } 78% { left: 88%; opacity: 1; } 79%,100% { left: 88%; opacity: 0; } }
+  @keyframes trg-done { 0%,26% { opacity: 0; } 30%,92% { opacity: 1; } 95%,100% { opacity: 0; } }
+
+  /* cold start: segments draw in left to right */
+  .reveal .timeline .fragment.grow { opacity: 1; visibility: visible; transform: none; clip-path: inset(0 100% 0 0); transition: clip-path 1.1s ease-out; }
+  .reveal .timeline .fragment.grow.visible { clip-path: inset(0 0 0 0); }
+  .cs-row { display: flex; align-items: center; gap: 18px; }
+  .cs-row .timeline { flex: 1; margin: 8px 0 4px; }
+  .cs-row .req { font-size: 1.3em; }
+  .cs-row .clock { font-size: .6em; font-weight: 800; white-space: nowrap; min-width: 120px; }
+  .tl-label .tag-reuse { background: var(--teal-soft); color: var(--teal); border-radius: 999px; padding: .15em .7em; margin-left: 10px; text-transform: none; letter-spacing: 0; }
+
+  /* two front doors */
+  .doors { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 40px; }
+  .door { border: 3px solid var(--line); border-radius: 22px; padding: 34px 30px; text-align: center; background: #fff; }
+  .door .i { font-size: 3.2em; line-height: 1; }
+  .door h3 { margin: 18px 0 10px; font-size: 1.1em; }
+  .door p { font-size: .72em; color: var(--muted); margin: 0; line-height: 1.35; }
+  .door .price { display: inline-block; margin-top: 18px; font-size: .62em; font-weight: 800; padding: .3em 1em; border-radius: 999px; }
+  .door.gw { border-color: var(--purple); } .door.gw h3 { color: var(--purple); } .door.gw .price { background: var(--purple-soft); color: var(--purple); }
+  .door.url { border-color: var(--green); } .door.url h3 { color: #1b5e20; } .door.url .price { background: #e8f5e9; color: #1b5e20; }
+
+  /* eventbridge two faces animation */
+  .lane .clock-node { border-color: var(--amber); background: var(--amber-soft); color: #8a6000; }
+  .lane .bus-node { border-color: var(--purple); background: var(--purple-soft); color: var(--purple); }
+  .lane .badge.time { background: #c98a00; } .lane .badge.event { background: var(--purple); }
+  .lane .code { position: absolute; left: 31%; top: 14px; transform: translateX(-50%); font-family: ui-monospace, Menlo, monospace; font-size: .5em; font-weight: 700; color: #8a6000; background: var(--amber-soft); padding: .15em .6em; border-radius: 8px; }
+  .lane .evname { position: absolute; left: 31%; top: 14px; transform: translateX(-50%); font-size: .5em; font-weight: 800; color: var(--red); }
+  .fragment.visible .lane-time .clock-node .i { display: inline-block; animation: eb-ring 4s ease-in-out infinite; }
+  .fragment.visible .lane-time .tick { animation: eb-tick 4s linear infinite; }
+  @keyframes eb-ring { 0%,6%,14%,100% { transform: rotate(0); } 8% { transform: rotate(-18deg); } 10% { transform: rotate(18deg); } 12% { transform: rotate(-12deg); } }
+  @keyframes eb-tick { 0%,8% { left: 12%; opacity: 0; } 10% { left: 12%; opacity: 1; } 45% { left: 50%; opacity: 1; } 46%,100% { left: 50%; opacity: 0; } }
+  .fragment.visible .lane-time .fn-time { animation: eb-glow 4s linear infinite; }
+  @keyframes eb-glow { 0%,45% { box-shadow: none; } 48%,70% { box-shadow: 0 0 0 8px rgba(46,125,50,.25); } 75%,100% { box-shadow: none; } }
+  .fragment.visible .lane-event .ev1 { animation: eb-ev1 5s linear infinite; }
+  .fragment.visible .lane-event .ev2 { animation: eb-ev2 5s linear infinite; }
+  @keyframes eb-ev1 { 0% { left: 12%; opacity: 1; } 35% { left: 50%; opacity: 1; } 36%,100% { left: 50%; opacity: 0; } }
+  @keyframes eb-ev2 { 0%,44% { left: 50%; opacity: 0; } 45% { left: 50%; opacity: 1; } 80% { left: 88%; opacity: 1; } 81%,100% { left: 88%; opacity: 0; } }
+  .fragment.visible .lane-event .bus-node .i { display: inline-block; animation: eb-shout 5s ease-in-out infinite; }
+  @keyframes eb-shout { 0%,34%,50%,100% { transform: scale(1); } 40% { transform: scale(1.35); } }
+
+  /* containers vocabulary: recipe -> meal -> freezer -> heating */
+  .kitchen { display: flex; align-items: stretch; justify-content: space-between; margin-top: 70px; }
+  .kitchen .step { width: 245px; border: 3px solid var(--line); border-radius: 20px; background: #fff; padding: 24px 14px; text-align: center; }
+  .kitchen .step .i { font-size: 3.4em; line-height: 1; display: inline-block; }
+  .kitchen .step h3 { font-size: .95em; margin: 14px 0 6px; }
+  .kitchen .step p { font-size: .68em; color: var(--muted); margin: 0; line-height: 1.3; }
+  .kitchen .arrow { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
+  .kitchen .arrow code { font-size: .5em; white-space: nowrap; }
+  .kitchen .arrow .line { width: 80%; height: 4px; background: var(--teal); border-radius: 2px; position: relative; }
+  .kitchen .arrow .line::after { content: ""; position: absolute; right: -4px; top: -7px; border: 9px solid transparent; border-left: 12px solid var(--teal); border-right: 0; }
+  .reveal .kitchen .arrow.fragment { opacity: 1; visibility: visible; transform: none; clip-path: inset(0 100% 0 0); transition: clip-path .8s ease-out; }
+  .reveal .kitchen .arrow.fragment.visible { clip-path: inset(0 -20px 0 0); }
+  .kitchen .s-file { border-color: #b9a6e0; } .kitchen .s-img { border-color: var(--purple); } .kitchen .s-reg { border-color: #4fa3d1; } .kitchen .s-run { border-color: var(--red); }
+  .kitchen .s-run.visible .i { animation: k-heat 1.6s ease-in-out infinite; }
+  @keyframes k-heat { 0%,100% { transform: scale(1); filter: none; } 50% { transform: scale(1.15); filter: drop-shadow(0 0 10px rgba(229,57,53,.6)); } }
+  @keyframes k-cold { 0% { transform: translateY(-20px); opacity: 0; } 60% { transform: translateY(4px); opacity: 1; } 100% { transform: none; } }
+
+  /* ECS race: a 40-minute job on Lambda vs Fargate */
+  .race { margin-top: 80px; display: flex; flex-direction: column; gap: 60px; }
+  .race .rl { display: grid; grid-template-columns: 170px 1fr 150px; align-items: center; gap: 18px; }
+  .race .who { font-weight: 800; font-size: .95em; }
+  .race .track { position: relative; height: 80px; background: #f1eef8; border-radius: 12px; overflow: visible; }
+  .race .bar { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 12px; }
+  .race .boot { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: repeating-linear-gradient(45deg,#cfc8de 0 8px,#e2ddec 8px 16px); border-radius: 12px 0 0 12px; }
+  .race .wall { position: absolute; left: 67.5%; top: -10px; bottom: -10px; width: 6px; margin-left: -3px; background: var(--red); border-radius: 3px; }
+  .race .wall-label { position: absolute; left: 67.5%; top: -40px; transform: translateX(-50%); font-size: .55em; font-weight: 800; color: var(--red); white-space: nowrap; }
+  .race .end { font-size: .75em; font-weight: 800; opacity: 0; }
+  .race-axis { display: grid; grid-template-columns: 170px 1fr 150px; gap: 18px; margin-top: 8px; }
+  .race-axis .ticks { position: relative; height: 24px; font-size: .5em; color: var(--muted); font-weight: 700; }
+  .race-axis .ticks span { position: absolute; transform: translateX(-50%); }
+  .fragment.visible .rl-lambda .bar { animation: race-lambda 2.6s ease-in forwards; }
+  .fragment.visible .rl-lambda .end { animation: race-show .4s ease-out 2.7s forwards; }
+  @keyframes race-lambda { from { width: 0; } to { width: 67.5%; } }
+  .fragment.visible .rl-fargate .boot { animation: race-boot .9s linear forwards; }
+  .fragment.visible .rl-fargate .bar { animation: race-fargate 3.2s ease-in .9s forwards; }
+  .fragment.visible .rl-fargate .end { animation: race-show .4s ease-out 4.2s forwards; }
+  @keyframes race-boot { from { width: 0; } to { width: 4%; } }
+  @keyframes race-fargate { from { left: 4%; width: 0; } to { left: 4%; width: 86%; } }
+  @keyframes race-show { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+
+  /* ===== hands-on deck ===== */
+  .step-chip { display: inline-flex; align-items: center; gap: 10px; font-size: .48em; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; padding: .35em .9em; border-radius: 999px; color: #fff; }
+  .c1 { background: var(--purple); } .c2 { background: #c98a00; } .c3 { background: var(--teal); } .c4 { background: #8e6ad8; } .c0 { background: var(--ink); } .c5 { background: var(--red); }
+  .step-chip .dots { display: inline-flex; gap: 5px; }
+  .step-chip .dots i { width: 9px; height: 9px; border-radius: 50%; background: rgba(255,255,255,.35); display: inline-block; }
+  .step-chip .dots i.on { background: #fff; }
+  .step-head { display: flex; align-items: center; gap: 26px; margin: 22px 0 26px; }
+  .step-head .icon { font-size: 2.6em; line-height: 1; }
+  .step-head h2 { margin: 0; font-size: 1.5em; }
+  .term { background: #1d1530; color: #f4f1fb; border-radius: 16px; padding: 22px 28px; font-family: "JetBrains Mono", monospace; font-size: .64em; line-height: 1.55; white-space: pre; overflow: hidden; box-shadow: 0 10px 24px rgba(29,21,48,.18); }
+  .term.long { font-size: .52em; }
+  .term.xlong { font-size: .44em; }
+  .term .p { color: #8f86a8; user-select: none; }
+  .term .c { color: #8f86a8; }
+  .out { margin-top: 14px; background: #f1eef8; color: var(--ink); border-radius: 12px; padding: 14px 24px; font-family: "JetBrains Mono", monospace; font-size: .56em; line-height: 1.7; white-space: pre; }
+  .out .slow { color: var(--red); font-weight: 700; } .out .fast { color: #1b5e20; font-weight: 700; }
+  .see { margin-top: 26px; display: flex; align-items: center; gap: 16px; background: var(--green-soft); border-left: 8px solid var(--green); border-radius: 12px; padding: 16px 22px; font-size: .7em; font-weight: 700; }
+  .see .lbl { font-size: 1.5em; }
+  .see code { background: #fff; color: #1b5e20; }
+  .ask { margin-top: 18px; display: flex; align-items: center; gap: 14px; background: var(--amber-soft); border-left: 8px solid var(--amber); border-radius: 12px; padding: 14px 22px; font-size: .7em; font-weight: 700; }
+  .ask .lbl { font-size: 1.5em; }
+  .thumbs { position: absolute; right: 0; top: 0; font-size: .9em; letter-spacing: .1em; opacity: .9; }
+  .look { display: flex; align-items: center; gap: 30px; margin-top: 30px; }
+  .look .file { font-family: "JetBrains Mono", monospace; font-size: .7em; font-weight: 700; background: var(--purple-soft); color: var(--purple); padding: .5em 1em; border-radius: 12px; }
+  /* how each step works */
+  .loop { display: flex; align-items: center; justify-content: center; gap: 30px; margin-top: 60px; }
+  .loop .s { width: 260px; text-align: center; }
+  .loop .s .i { font-size: 3.4em; line-height: 1; }
+  .loop .s h3 { margin-top: 18px; font-size: .95em; }
+  .loop .arr { font-size: 1.6em; color: var(--muted); }
+  /* fargate lifecycle */
+  .life { display: flex; align-items: center; gap: 14px; margin-top: 30px; font-weight: 800; font-size: .55em; }
+  .life span { padding: .6em 1em; border-radius: 12px; border: 3px solid var(--line); background: #fff; color: var(--muted); }
+  .life b { color: var(--muted); font-size: 1.2em; }
+  .life span:nth-of-type(1) { animation: life1 6s infinite; }
+  .life span:nth-of-type(2) { animation: life2 6s infinite; }
+  .life span:nth-of-type(3) { animation: life3 6s infinite; }
+  .life span:nth-of-type(4) { animation: life4 6s infinite; }
+  @keyframes life1 { 0%,23% { border-color: #b9a6e0; color: var(--ink); background: var(--purple-soft); } 25%,100% { border-color: var(--line); color: var(--muted); background: #fff; } }
+  @keyframes life2 { 0%,23% { border-color: var(--line); color: var(--muted); background: #fff; } 25%,48% { border-color: #b9a6e0; color: var(--ink); background: var(--purple-soft); } 50%,100% { border-color: var(--line); color: var(--muted); background: #fff; } }
+  @keyframes life3 { 0%,48% { border-color: var(--line); color: var(--muted); background: #fff; } 50%,73% { border-color: var(--teal); color: #fff; background: var(--teal); } 75%,100% { border-color: var(--line); color: var(--muted); background: #fff; } }
+  @keyframes life4 { 0%,73% { border-color: var(--line); color: var(--muted); background: #fff; } 75%,100% { border-color: var(--ink); color: #fff; background: var(--ink); } }
+  /* stage 4 */
+  .fits { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin-top: 40px; }
+  .fit { border: 3px solid var(--line); border-radius: 22px; padding: 30px 20px; text-align: center; background: #fff; }
+  .fit .i { font-size: 3em; line-height: 1; }
+  .fit h3 { font-size: 1em; margin: 16px 0 10px; }
+  .fit p { font-size: .62em; color: var(--muted); margin: 0; line-height: 1.35; }
+  .scen { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: 30px; }
+  .scen div { border: 2px solid var(--line); border-radius: 18px; background: #fff; padding: 20px 10px; text-align: center; font-size: .62em; font-weight: 800; }
+  .scen div .i { display: block; font-size: 2.6em; margin-bottom: 8px; }
+  .verify { font-family: "JetBrains Mono", monospace; font-size: .5em; line-height: 1.7; }
+  .qr { width: 220px; height: 220px; background: #fff; border-radius: 16px; padding: 12px; box-sizing: border-box; }
+  .two-ways { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 36px; align-items: center; }
+  .two-ways .w { text-align: center; }
+  .two-ways .w .i { font-size: 3em; }
+  .two-ways .w h3 { font-size: 1em; margin: 14px 0 6px; }
+  .two-ways .w p { font-size: .6em; color: var(--muted); margin: 0; }
+</style>
+</head>
+<body>
+<div class="footer">Session 7 · Hands-on · following on your own? <a href="../">the written guide</a> · press <b>S</b> for speaker notes</div>
+<div class="reveal"><div class="slides">
+
+<section class="divider">
+  <div class="kicker">Part B · hands-on</div>
+  <h1>Let's build the<br>Uptime Monitor</h1>
+  <div class="two-ways">
+    <div class="w"><div class="i">👀</div><h3>Follow me</h3><p>one step per slide, together</p></div>
+    <div class="w" style="display:flex;flex-direction:column;align-items:center"><div class="qr" data-qr="https://having-fun-serverless.github.io/serverless-containers-workshop/"></div><h3>Or go at your own pace</h3><p>the written guide has every step</p></div>
+  </div>
+  <aside class="notes">Two ways to follow: on screen with me, step by step, or on your own with the written guide (the QR code). Both have the same steps and the same checkpoints. The guide also has the decision boxes and the details.</aside>
+</section>
+
+<section>
+  <div class="kicker">Every step, the same loop</div>
+  <h2>Run → compare → 👍 or ✋</h2>
+  <div class="loop">
+    <div class="s"><div class="i">💻</div><h3>Run the command</h3></div>
+    <div class="arr">→</div>
+    <div class="s"><div class="i">✅</div><h3>Compare with the green box</h3></div>
+    <div class="arr">→</div>
+    <div class="s"><div class="i">👍 ✋</div><h3>Matches? Thumbs up.<br>Doesn't? Hand up.</h3></div>
+  </div>
+  <aside class="notes">Say it before the first command: after every step, look at the green box. Matches: thumbs up. Doesn't: raise your hand right away, we fix it together before anyone moves on. The console is for looking only; anything created there costs money and isn't cleaned up. Look around the room at every step before clicking next.</aside>
+</section>
+
+<section>
+  <div style="position:relative">
+  <span class="step-chip c0">Setup · step 1 of 2<span class="dots"><i class="on"></i><i class=""></i></span></span>
+  </div>
+  <div class="step-head"><span class="icon">🔑</span><h2>Sign in to AWS</h2></div>
+  <div class="term"><span class="p">$ </span>aws login --remote</div>
+  <div class="see"><span class="lbl">✅</span><span>the browser says you're signed in</span></div>
+  <aside class="notes">Opens a link; sign in in the browser and paste the code back. Not working? Fallback in the prework page: access keys as Codespaces secrets, then rebuild the Codespace. (Guide: ../prework/)</aside>
+</section>
+
+<section>
+  <div style="position:relative">
+  <span class="step-chip c0">Setup · step 2 of 2<span class="dots"><i class="on"></i><i class="on"></i></span></span>
+  </div>
+  <div class="step-head"><span class="icon">🩺</span><h2>Check your setup</h2></div>
+  <div class="term"><span class="p">$ </span>scripts/check-env.sh</div>
+  <div class="see"><span class="lbl">✅</span><span>only green <code>✔</code>, region <code>eu-central-1</code></span></div>
+  <aside class="notes">First checkpoint of the day. Anyone with a red ✘ raises a hand now, not in 20 minutes. (Guide: ../prework/)</aside>
+</section>
+
+<section class="divider">
+  <div class="num">1</div>
+  <h1>API + Lambda</h1>
+  <p class="muted">an API that saves sites to a table · ⏱ 25 min</p>
+  <div class="map">
+  <div class="r s1 on"><span>curl</span> → <span>API Gateway</span> → <span>λ api</span> → <span>DynamoDB</span> <span class="here">◀ we build this now</span></div>
+  <div class="r s2"><span>Scheduler</span> → <span>λ checker</span> → <span>Event Bus</span> → <span>λ notifier</span></div>
+  <div class="r s3"><span>Dockerfile</span> → <span>ECR</span> → <span>Fargate task</span> → <span>S3 report</span></div>
+  </div>
+  <aside class="notes">Goal: an API with a key, backed by one Lambda function and a DynamoDB table.</aside>
+</section>
+
+<section>
+  <div style="position:relative">
+  <span class="step-chip c1">Stage 1 · step 1 of 7<span class="dots"><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span>
+  </div>
+  <div class="step-head"><span class="icon">📄</span><h2>Read the template</h2></div>
+  <div class="look"><span class="file">templates/01-api.yaml</span><span class="muted" style="font-size:.6em">read the wiring, not the code</span></div>
+  <div class="ask fragment fade-up"><span class="lbl">🤔</span><span>Where does it say the API key is required?</span></div>
+  <aside class="notes">2 minutes. Don't read the function code; read who triggers whom and what each piece may do. Second question if time: why DynamoDBCrudPolicy on one table and not all of DynamoDB? (least privilege) (Guide: ../stages/1-api/)</aside>
+</section>
+
+<section>
+  <div style="position:relative">
+  <span class="step-chip c1">Stage 1 · step 2 of 7<span class="dots"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span>
+  </div>
+  <div class="step-head"><span class="icon">🚀</span><h2>Deploy</h2></div>
+  <div class="term"><span class="p">$ </span>sam build -t templates/01-api.yaml
+<span class="p">$ </span>sam deploy</div>
+  <div class="see"><span class="lbl">✅</span><span><code>Successfully created/updated stack - uptime-monitor in eu-central-1</code></span></div>
+  <div class="ask fragment fade-up"><span class="lbl">🤔</span><span>We wrote 3 resources. How many does the changeset create?</span></div>
+  <aside class="notes">When SAM shows the changeset, stop and count. Answer: more than 10 (12): SAM adds a role, permissions, a stage, a deployment, a usage plan and an API key. What you can't see is hard to debug. Confirm with y; ~2 minutes. Doesn't match? Unable to locate credentials / ExpiredToken: aws login --remote, then sam deploy. ROLLBACK_COMPLETE: sam delete --no-prompts and deploy again. (Guide: ../stages/1-api/)</aside>
+</section>
+
+<section>
+  <div style="position:relative">
+  <span class="step-chip c1">Stage 1 · step 3 of 7<span class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span>
+  </div>
+  <div class="step-head"><span class="icon">📦</span><h2>Load the variables</h2></div>
+  <div class="term"><span class="p">$ </span>source scripts/env.sh</div>
+  <div class="see"><span class="lbl">✅</span><span><code>API_URL</code> and <code>API_KEY</code> have values</span></div>
+  <aside class="notes">5 lines. REPORTS_BUCKET says (not deployed yet): that's stage 3, fine. Every new terminal needs source scripts/env.sh again. API_URL empty: the deploy didn't finish. (Guide: ../stages/1-api/)</aside>
+</section>
+
+<section>
+  <div style="position:relative">
+  <span class="step-chip c1">Stage 1 · step 4 of 7<span class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i></span></span>
+  </div>
+  <div class="step-head"><span class="icon">🧊</span><h2>See a cold start</h2></div>
+  <div class="term"><span class="p">$ </span>scripts/cold-start.sh</div>
+  <div class="out"><span class="slow">call 1: 0.95s</span>  "instance_age_seconds": 0.4, "invocations_on_this_instance": 1
+<span class="fast">call 2: 0.06s</span>  "instance_age_seconds": 1.5, "invocations_on_this_instance": 2
+<span class="fast">call 3: 0.05s</span>  "instance_age_seconds": 1.6, "invocations_on_this_instance": 3</div>
+  <div class="see"><span class="lbl">✅</span><span>🐢 call 1 slow, count = 1 &nbsp;·&nbsp; ⚡ calls 2–5 fast, count 2, 3, 4…</span></div>
+  <aside class="notes">Run it right after loading the variables, before anything else calls the API: the function hasn't run yet, so call 1 has to wake it up. Call 1 slow (up to ~1 s), age close to 0, count 1: the cold start, AWS prepared a fresh environment and ran the startup code once. Calls 2-5 fast, age growing, count going up: the same warm environment served every call. Count doesn't start at 1 and all calls are fast: something called it first, it's already warm; that's the warm half, fine. An idle function (often 10+ minutes) goes cold again. Don't change the function in the console: the template is the source of truth, hand changes are drift. (Guide: ../stages/1-api/)</aside>
+</section>
+
+<section>
+  <div style="position:relative">
+  <span class="step-chip c1">Stage 1 · step 5 of 7<span class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i></span></span>
+  </div>
+  <div class="step-head"><span class="icon">🚪</span><h2>Knock without a key</h2></div>
+  <div class="term"><span class="p">$ </span>curl -s $API_URL/health
+<span class="p">$ </span>curl -s $API_URL/sites</div>
+  <div class="see"><span class="lbl">✅</span><span><code>{"message":"Forbidden"}</code></span></div>
+  <div class="ask fragment fade-up"><span class="lbl">🤔</span><span>Who said no: Lambda or API Gateway?</span></div>
+  <aside class="notes">/health works (no key needed). /sites without a key: Forbidden. Answer: API Gateway. The Lambda never ran, so we didn't pay for it either. (Guide: ../stages/1-api/)</aside>
+</section>
+
+<section>
+  <div style="position:relative">
+  <span class="step-chip c1">Stage 1 · step 6 of 7<span class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i></span></span>
+  </div>
+  <div class="step-head"><span class="icon">➕</span><h2>Add two sites, with the key</h2></div>
+  <div class="term"><span class="p">$ </span>curl -s -X POST $API_URL/sites -H "x-api-key: $API_KEY" \
+  -d '{"url": "https://www.google.com"}'
+<span class="p">$ </span>curl -s -X POST $API_URL/sites -H "x-api-key: $API_KEY" \
+  -d '{"url": "https://this-site-does-not-exist.invalid"}'
+<span class="p">$ </span>curl -s $API_URL/sites -H "x-api-key: $API_KEY"</div>
+  <div class="see"><span class="lbl">✅</span><span>2 sites, both <code>"status": "UNKNOWN"</code></span></div>
+  <aside class="notes">UNKNOWN because nobody has checked them yet: that's stage 2. Forbidden even with the key: API_KEY is empty, run source scripts/env.sh. Right after a deploy the key can take ~30 seconds to start working. (Guide: ../stages/1-api/)</aside>
+</section>
+
+<section>
+  <div style="position:relative">
+  <span class="step-chip c1">Stage 1 · step 7 of 7<span class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span></span>
+  </div>
+  <div class="step-head"><span class="icon">🚦</span><h2>Too many calls at once</h2></div>
+  <div class="term"><span class="p">$ </span>for i in $(seq 40); do curl -s -o /dev/null -w "%{http_code}\n" \
+  $API_URL/sites -H "x-api-key: $API_KEY" &amp; done | sort | uniq -c</div>
+  <div class="see"><span class="lbl">✅</span><span>some <code>200</code>, many <code>429</code></span></div>
+  <div class="ask fragment fade-up"><span class="lbl">🤔</span><span>Who sent the 429s?</span></div>
+  <aside class="notes">The usage plan allows 5 requests per second, bursts of 10; we send 40 at once. Something like 12 200 and 28 429. Answer: API Gateway, before Lambda ran; the extra calls cost nothing. Only 200s: run it again right away. Only 403s: source scripts/env.sh. (Guide: ../stages/1-api/)</aside>
+</section>
+
+<section class="divider">
+  <div class="num">2</div>
+  <h1>Events &amp; schedules</h1>
+  <p class="muted">a clock runs the checker, an event calls the notifier · ⏱ 20 min</p>
+  <div class="map">
+  <div class="r s1"><span>curl</span> → <span>API Gateway</span> → <span>λ api</span> → <span>DynamoDB</span></div>
+  <div class="r s2 on"><span>Scheduler</span> → <span>λ checker</span> → <span>Event Bus</span> → <span>λ notifier</span> <span class="here">◀ we build this now</span></div>
+  <div class="r s3"><span>Dockerfile</span> → <span>ECR</span> → <span>Fargate task</span> → <span>S3 report</span></div>
+  </div>
+  <aside class="notes">Goal: the system works on its own. A clock runs the checker every 5 minutes; when a site changes status, the checker announces it on the event bus and the notifier reacts.</aside>
+</section>
+
+<section>
+  <div style="position:relative">
+  <span class="step-chip c2">Stage 2 · step 1 of 5<span class="dots"><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span>
+  </div>
+  <div class="step-head"><span class="icon">🔍</span><h2>What changed?</h2></div>
+  <div class="term"><span class="p">$ </span>diff templates/01-api.yaml templates/02-events.yaml</div>
+  <div class="see"><span class="lbl">✅</span><span>2 new functions: <code>CheckerFunction</code>, <code>NotifierFunction</code></span></div>
+  <aside class="notes">Two kinds of triggers: ScheduleV2 (time) and EventBridgeRule (event). Notice the checker's Timeout: 120, versus 10 for the API. Nothing from stage 1 was removed. (Guide: ../stages/2-events/)</aside>
+</section>
+
+<section>
+  <div style="position:relative">
+  <span class="step-chip c2">Stage 2 · step 2 of 5<span class="dots"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i></span></span>
+  </div>
+  <div class="step-head"><span class="icon">🚀</span><h2>Deploy stage 2</h2></div>
+  <div class="term"><span class="p">$ </span>sam build -t templates/02-events.yaml
+<span class="p">$ </span>sam deploy
+<span class="p">$ </span>source scripts/env.sh
+<span class="p">$ </span>echo $CHECKER_FN</div>
+  <div class="see"><span class="lbl">✅</span><span><code>echo $CHECKER_FN</code> prints a function name</span></div>
+  <aside class="notes">This time the changeset shows only Add: nothing existing changes. CHECKER_FN empty: you skipped source scripts/env.sh. Deploy failed: raise your hand, stage 1 is still fine. (Guide: ../stages/2-events/)</aside>
+</section>
+
+<section>
+  <div style="position:relative">
+  <span class="step-chip c2">Stage 2 · step 3 of 5<span class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i></span></span>
+  </div>
+  <div class="step-head"><span class="icon">⏩</span><h2>Don't wait 5 minutes</h2></div>
+  <div class="term long"><span class="p">$ </span>curl -s -X POST $API_URL/sites -H "x-api-key: $API_KEY" \
+  -d '{"url": "https://down-for-the-demo.invalid"}'
+<span class="p">$ </span>aws lambda invoke --function-name $CHECKER_FN /tmp/out.json &amp;&amp; cat /tmp/out.json
+<span class="p">$ </span>curl -s $API_URL/sites -H "x-api-key: $API_KEY"</div>
+  <div class="see"><span class="lbl">✅</span><span><code>{"checked": 3}</code> · the new site is <code>DOWN</code></span></div>
+  <aside class="notes">We add a site that's guaranteed to be down, then run the checker by hand exactly as the Scheduler would. google.com is UP. ResourceNotFoundException: CHECKER_FN is empty, source scripts/env.sh. (Guide: ../stages/2-events/)</aside>
+</section>
+
+<section>
+  <div style="position:relative">
+  <span class="step-chip c2">Stage 2 · step 4 of 5<span class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i></span></span>
+  </div>
+  <div class="step-head"><span class="icon">📣</span><h2>Did the notifier hear it?</h2></div>
+  <div class="term long"><span class="p">$ </span>sam logs --stack-name uptime-monitor -n NotifierFunction --start-time '5min ago'</div>
+  <div class="see"><span class="lbl">✅</span><span>a line with <code>SiteDown: https://down-for-the-demo.invalid</code></span></div>
+  <div class="ask fragment fade-up"><span class="lbl">🤔</span><span>Run the checker again. Is there a second alert?</span></div>
+  <aside class="notes">The emoji shows as \ud83d\udd34 in sam logs; logs can take ~10 seconds. No log at all: the first automatic run may have fired before the rule was active; add another .invalid site and invoke again (an event nobody was listening to is gone). Answer: no second alert, the status didn't change; events only go out on a change. (Guide: ../stages/2-events/)</aside>
+</section>
+
+<section>
+  <div style="position:relative">
+  <span class="step-chip c2">Stage 2 · step 5 of 5<span class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span></span>
+  </div>
+  <div class="step-head"><span class="icon">⏰</span><h2>Watch the Scheduler</h2></div>
+  <div class="look" style="margin-top:0;margin-bottom:22px"><span class="file" style="background:var(--amber-soft);color:#8a6000">Console → EventBridge → Scheduler → Schedules</span><span class="muted" style="font-size:.6em">look, don't click</span></div>
+  <div class="term"><span class="p">$ </span>sam logs --stack-name uptime-monitor -n CheckerFunction --tail</div>
+  <div class="see"><span class="lbl">✅</span><span>a new block of logs shows up on its own · <b>Ctrl+C</b> to stop</span></div>
+  <aside class="notes">Find the schedule rate(5 minutes) and when the next run is. No need to wait if it's more than a couple of minutes away: Ctrl+C and move on. (Guide: ../stages/2-events/)</aside>
+</section>
+
+<section class="stop">
+  <div class="stop-tag">✋ Stop. Your turn.</div>
+  <div class="question"><span class="tag">In pairs · 3 min</span>Every 🔴 SiteDown should also open a Jira ticket.<br>Which files change? And what if Jira is down for an hour?</div>
+  <aside class="notes">Answers: only the template and a new consumer change, not src/checker: add a rule and a new target, the checker doesn't know who listens. Jira down: async delivery retries, then the event is dropped unless you add a dead-letter queue (on the rule's target, or an SQS queue in front). Bonus: a retry runs the checker twice; make ticket creation idempotent (e.g. one ticket per site per incident) so you don't open two.</aside>
+</section>
+
+<section class="divider">
+  <div class="num">3</div>
+  <h1>Containers &amp; Fargate</h1>
+  <p class="muted">a 40-minute report Lambda can't run · ⏱ 25 min</p>
+  <div class="map">
+  <div class="r s1"><span>curl</span> → <span>API Gateway</span> → <span>λ api</span> → <span>DynamoDB</span></div>
+  <div class="r s2"><span>Scheduler</span> → <span>λ checker</span> → <span>Event Bus</span> → <span>λ notifier</span></div>
+  <div class="r s3 on"><span>Dockerfile</span> → <span>ECR</span> → <span>Fargate task</span> → <span>S3 report</span> <span class="here">◀ we build this now</span></div>
+  </div>
+  <aside class="notes">Goal: the monthly report runs 40 minutes; Lambda stops at 30. We package it as a container, run it locally, push it to ECR and run it on Fargate.</aside>
+</section>
+
+<section>
+  <div style="position:relative">
+  <span class="step-chip c3">Stage 3 · step 1 of 8<span class="dots"><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span>
+  </div>
+  <div class="step-head"><span class="icon">🏗️</span><h2>Deploy the supporting parts</h2></div>
+  <div class="term"><span class="p">$ </span>sam build -t templates/03-container-infra.yaml
+<span class="p">$ </span>sam deploy
+<span class="p">$ </span>source scripts/env.sh</div>
+  <div class="see"><span class="lbl">✅</span><span><code>REPORTS_BUCKET</code> now has a value</span></div>
+  <aside class="notes">This adds the reports bucket, the two IAM roles and a log group. The rest of stage 3 we do by hand with the CLI, on purpose, to see each piece. (Guide: ../stages/3-containers/)</aside>
+</section>
+
+<section>
+  <div style="position:relative">
+  <span class="step-chip c3">Stage 3 · step 2 of 8<span class="dots"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span>
+  </div>
+  <div class="step-head"><span class="icon">🍱</span><h2>Build the image</h2></div>
+  <div class="term"><span class="p">$ </span>docker build --platform linux/amd64 -t uptime-report:local report/
+<span class="p">$ </span>docker images uptime-report</div>
+  <div class="see"><span class="lbl">✅</span><span>one image tagged <code>local</code>, ~150–200 MB</span></div>
+  <aside class="notes">Open report/Dockerfile first: why is requirements.txt copied before the code? (cache: change the code and pip install is reused). --platform linux/amd64 matches Fargate; on an Apple-silicon Mac it's what makes the image run there. Cannot connect to the Docker daemon: raise your hand, a Codespace rebuild usually fixes it. (Guide: ../stages/3-containers/)</aside>
+</section>
+
+<section>
+  <div style="position:relative">
+  <span class="step-chip c3">Stage 3 · step 3 of 8<span class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span>
+  </div>
+  <div class="step-head"><span class="icon">💻</span><h2>Run it on your machine</h2></div>
+  <div class="term long"><span class="p">$ </span>docker run --rm \
+  --env-file &lt;(aws configure export-credentials --format env-no-export) \
+  -e AWS_REGION -e TABLE_NAME -e REPORTS_BUCKET \
+  uptime-report:local</div>
+  <div class="see"><span class="lbl">✅</span><span><code>wrote s3://.../reports/....html (3 sites)</code></span></div>
+  <aside class="notes">The container ran in the Codespace, read DynamoDB and wrote to S3. Notice host= in the output. All configuration came from environment variables, so the same image will run on AWS unchanged. Unable to locate credentials: aws login --remote. NoSuchBucket: source scripts/env.sh. (Guide: ../stages/3-containers/)</aside>
+</section>
+
+<section>
+  <div style="position:relative">
+  <span class="step-chip c3">Stage 3 · step 4 of 8<span class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span>
+  </div>
+  <div class="step-head"><span class="icon">🧊</span><h2>Put it in the freezer (ECR)</h2></div>
+  <div class="term"><span class="p">$ </span>aws ecr create-repository --repository-name $ECR_REPO
+<span class="p">$ </span>aws ecr get-login-password | docker login --username AWS \
+  --password-stdin ${ECR_URI%%/*}
+<span class="p">$ </span>docker tag uptime-report:local $ECR_URI:v1
+<span class="p">$ </span>docker push $ECR_URI:v1</div>
+  <div class="see"><span class="lbl">✅</span><span><code>Login Succeeded</code> · <code>v1: digest: sha256:...</code></span></div>
+  <aside class="notes">RepositoryAlreadyExistsException: fine, carry on. no basic auth credentials on push: run the docker login line again. In the console, ECR → uptime-report shows the image and its scan. (Guide: ../stages/3-containers/)</aside>
+</section>
+
+<section>
+  <div style="position:relative">
+  <span class="step-chip c3">Stage 3 · step 5 of 8<span class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i></span></span>
+  </div>
+  <div class="step-head"><span class="icon">📋</span><h2>Hand ECS the order</h2></div>
+  <div class="term long"><span class="p">$ </span>aws ecs create-cluster --cluster-name uptime
+<span class="p">$ </span>scripts/fargate/render-taskdef.sh &gt; /tmp/taskdef.json
+<span class="p">$ </span>aws ecs register-task-definition --cli-input-json file:///tmp/taskdef.json \
+  --query 'taskDefinition.taskDefinitionArn'</div>
+  <div class="see"><span class="lbl">✅</span><span>an ARN ending in <code>uptime-report:1</code></span></div>
+  <aside class="notes">The order is the task definition: image, CPU, memory, roles, env vars, logs. Open report/taskdef.template.json and find each of them. Error about an empty role or image: source scripts/env.sh and render again. (Guide: ../stages/3-containers/)</aside>
+</section>
+
+<section>
+  <div style="position:relative">
+  <span class="step-chip c3">Stage 3 · step 6 of 8<span class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i></span></span>
+  </div>
+  <div class="step-head"><span class="icon">🌐</span><h2>Find a network for it</h2></div>
+  <div class="term long"><span class="p">$ </span>SUBNET=$(aws ec2 describe-subnets --filters Name=default-for-az,Values=true \
+  --query 'Subnets[0].SubnetId' --output text)
+<span class="p">$ </span>echo $SUBNET</div>
+  <div class="see"><span class="lbl">✅</span><span><code>subnet-0abc...</code></span></div>
+  <div class="ask fragment fade-up"><span class="lbl">🤔</span><span>Prints <code>None</code>? Run <code>aws ec2 create-default-vpc</code>, then try again</span></div>
+  <aside class="notes">We use the account's default network (default VPC). Some accounts deleted it; creating it again is free and cleanup doesn't need to remove it. (Guide: ../stages/3-containers/)</aside>
+</section>
+
+<section>
+  <div style="position:relative">
+  <span class="step-chip c3">Stage 3 · step 7 of 8<span class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i></span></span>
+  </div>
+  <div class="step-head"><span class="icon">☁️</span><h2>Run it on Fargate</h2></div>
+  <div class="life"><span>PROVISIONING</span><b>→</b><span>PENDING</span><b>→</b><span>RUNNING</span><b>→</b><span>STOPPED</span></div>
+  <div class="term xlong"><span class="p">$ </span>TASK_ARN=$(aws ecs run-task --cluster uptime --launch-type FARGATE \
+  --task-definition uptime-report \
+  --network-configuration "awsvpcConfiguration={subnets=[$SUBNET],assignPublicIp=ENABLED}" \
+  --query 'tasks[0].taskArn' --output text)
+<span class="p">$ </span>aws ecs describe-tasks --cluster uptime --tasks $TASK_ARN --query 'tasks[0].lastStatus'</div>
+  <div class="see"><span class="lbl">✅</span><span>run the last line a few times and watch it change</span></div>
+  <aside class="notes">That walk through the statuses is the startup time Lambda doesn't have. Then aws logs tail $REPORT_LOG_GROUP --follow shows the job (it works for 30 seconds on purpose), Ctrl+C after the wrote s3:// line. Stuck in PENDING then STOPPED: read tasks[0].stoppedReason. ResourceInitializationError / CannotPullContainerError: no public IP or a security group with no outbound rules, raise your hand. manifest unknown: push v1 again. Stuck? scripts/fargate/run-all.sh does steps 4 and 5 in one go. (Guide: ../stages/3-containers/)</aside>
+</section>
+
+<section>
+  <div style="position:relative">
+  <span class="step-chip c3">Stage 3 · step 8 of 8<span class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span></span>
+  </div>
+  <div class="step-head"><span class="icon">📊</span><h2>Open the report</h2></div>
+  <div class="term long"><span class="p">$ </span>KEY=$(aws s3 ls s3://$REPORTS_BUCKET/reports/ | sort | tail -1 | awk '{print $4}')
+<span class="p">$ </span>aws s3 presign s3://$REPORTS_BUCKET/reports/$KEY --expires-in 600</div>
+  <div class="see"><span class="lbl">✅</span><span>open the link · <code>Generated on ip-...</code>, not your Codespace</span></div>
+  <aside class="notes">Ask out loud: same image, two places, what changed between the runs? Answer: only the environment (host, credentials from the task role); the image is identical. Build once, run anywhere. (Guide: ../stages/3-containers/)</aside>
+</section>
+
+<section class="divider">
+  <div class="num">4</div>
+  <h1>When to use what</h1>
+  <p class="muted">one system, three ways to run code · ⏱ 5 min</p>
+  <div class="map">
+  <div class="r s1 on"><span>curl</span> → <span>API Gateway</span> → <span>λ api</span> → <span>DynamoDB</span></div>
+  <div class="r s2 on"><span>Scheduler</span> → <span>λ checker</span> → <span>Event Bus</span> → <span>λ notifier</span></div>
+  <div class="r s3 on"><span>Dockerfile</span> → <span>ECR</span> → <span>Fargate task</span> → <span>S3 report</span></div>
+  </div>
+  <aside class="notes">Zoom out: the system we built uses three compute models, each because it fits the work, not because it's better.</aside>
+</section>
+
+<section>
+  <div class="kicker">Stage 4 · the fit</div>
+  <h2>Pick by the shape of the work</h2>
+  <div class="fits">
+    <div class="fit fragment fade-up" style="border-color:var(--green)"><div class="i">λ</div><h3>Lambda</h3><p>short, spiky, mostly idle</p></div>
+    <div class="fit fragment fade-up" style="border-color:var(--teal)"><div class="i">☁️</div><h3>Fargate</h3><p>long jobs, containers, no servers</p></div>
+    <div class="fit fragment fade-up" style="border-color:var(--red)"><div class="i">🖥️</div><h3>EC2</h3><p>steady and high, GPU, full control</p></div>
+  </div>
+  <aside class="notes">Lambda: up to 30 minutes, millisecond starts, you pay per request; our API, checker and notifier. Fargate: no run-time limit, 30-60 s to start, per-second billing; our report. EC2: you pay for the server even when idle, but full control (GPU, kernel, disk). The full table and the flowchart are in the guide's Stage 4 page. Also weigh what your team knows how to run, and cost at your scale.</aside>
+</section>
+
+<section class="divider">
+  <div class="num" style="color:var(--red)">🧹</div>
+  <h1>Clean up, together</h1>
+  <p class="muted">leave the account empty · ⏱ 5 min</p>
+  <aside class="notes">Not optional. We run it together on screen and check every account before anyone leaves.</aside>
+</section>
+
+<section>
+  <div style="position:relative">
+  <span class="step-chip c5">Cleanup · step 1 of 2<span class="dots"><i class="on"></i><i class=""></i></span></span>
+  </div>
+  <div class="step-head"><span class="icon">🧹</span><h2>Delete everything</h2></div>
+  <div class="term"><span class="p">$ </span>scripts/cleanup.sh</div>
+  <div class="see"><span class="lbl">✅</span><span>every line under <code>== Verify</code> is <code>✔</code></span></div>
+  <aside class="notes">Deletes in order: ECS tasks, cluster and task definitions; the ECR repository; empties and deletes the reports bucket; sam delete for the stack; the Lambda log groups. Safe to run more than once. Expected: ✔ no CloudFormation stack uptime-monitor, ✔ no ECS cluster uptime, ✔ no ECR repository uptime-report, ✔ no workshop log groups. SAM's own helper stack (aws-sam-cli-managed-default) stays on purpose; --include-sam-bucket removes it if the account was only for the workshop. (Guide: ../cleanup/)</aside>
+</section>
+
+<section>
+  <div style="position:relative">
+  <span class="step-chip c5">Cleanup · step 2 of 2<span class="dots"><i class="on"></i><i class="on"></i></span></span>
+  </div>
+  <div class="step-head"><span class="icon">⏹️</span><h2>Stop your Codespace</h2></div>
+  <div class="look"><span class="file" style="background:var(--red-soft);color:var(--red)">github.com/codespaces → ⋯ → Stop</span></div>
+  <div class="see"><span class="lbl">✅</span><span>your Codespace shows as <b>Stopped</b> (or delete it)</span></div>
+  <aside class="notes">Billing can lag up to 24 hours; the zero-spend budget from the prework alerts if anything is left. (Guide: ../cleanup/)</aside>
+</section>
+
+<section class="divider">
+  <div class="kicker">That's it</div>
+  <h1>You built it 🎉</h1>
+  <p class="muted">An API, a clock, an event bus and a container. And you deleted it all.</p>
+  <div class="qr" data-qr="https://having-fun-serverless.github.io/serverless-containers-workshop/" style="margin-top:20px"></div>
+  <aside class="notes">Wrap up: one system, three compute models, each picked by the shape of the work. The guide stays online for anyone who wants to do it again at home.</aside>
+</section>
+</div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.2.1/dist/reveal.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.2.1/plugin/notes/notes.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script>
+  document.querySelectorAll('[data-qr]').forEach(function (el) {
+    if (typeof qrcode === 'undefined') return;
+    var qr = qrcode(0, 'M'); qr.addData(el.getAttribute('data-qr')); qr.make();
+    el.innerHTML = qr.createSvgTag({ cellSize: 6, margin: 0, scalable: true });
+    var svg = el.querySelector('svg'); svg.style.width = '100%'; svg.style.height = '100%';
+  });
+  Reveal.initialize({
+    hash: true, slideNumber: 'c/t', controls: true, progress: true, center: false,
+    width: 1280, height: 720, margin: 0.06, transition: 'fade', transitionSpeed: 'fast',
+    plugins: [RevealNotes]
+  });
+</script>
+</body>
+</html>

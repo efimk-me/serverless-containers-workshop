@@ -7,6 +7,7 @@
     - Check the region: `check-env.sh` should print `region eu-central-1`, and `sam deploy` should end with `... in eu-central-1`. A previous run of a similar course broke on exactly this.
     - Finish with `scripts/cleanup.sh` and make sure every line under `Verify` is ✔.
 - [ ] Open your own Codespace and leave it running.
+- [ ] Open two tabs: the [theory slides](slides/index.html) and the [hands-on slides](slides/hands-on.html). The hands-on deck has one step per slide, with the command, the expected result, and the troubleshooting in the speaker notes (press **S**).
 - [ ] **Backup:** a full stage 3 stack already running in your account, in case the live deploy gets stuck.
 - [ ] Bump the terminal font size and use a dark theme.
 
@@ -27,8 +28,8 @@ Switch between zoom levels on purpose: every section and stage starts and ends w
 | 0:19 | Theory 5–6: containers and ECS + 2 stops | Keep it short. Most of the understanding comes in stage 3 |
 | 0:24 | "Nobody gets left behind" slide, `scripts/check-env.sh` for everyone | First checkpoint: everyone green before stage 1 |
 | 0:25 | **Stage 1**: read ADRs 1.1–1.2 out loud, then deploy | Cover 1.3–1.4 while it deploys |
-| 0:35 | curl, 403, adding sites | Ask "who returned the 403?" |
-| 0:41 | Cold start | One run of `cold-start.sh` is enough |
+| 0:35 | Cold start, right after `source scripts/env.sh` | Before anything else calls the API, or the function is already warm |
+| 0:38 | curl, 403, adding sites | Ask "who returned the 403?" |
 | 0:44 | The 429 from the usage plan | "Who stopped us, and did it cost anything?" |
 | 0:50 | ☕ Break | Before the break: whoever is done kicks off the stage 2 deploy |
 | 1:05 | **Stage 2**: ADRs 2.1–2.2, deploy | |
@@ -38,7 +39,7 @@ Switch between zoom levels on purpose: every section and stage starts and ends w
 | 1:28 | Deploy + docker build + local run | |
 | 1:36 | ECR push, run-task | While it's PROVISIONING, talk through ADR 3.3 (NAT) |
 | 1:46 | Report in the browser | |
-| 1:50 | **Stage 4**: the table + 2 scenarios from the exercise | |
+| 1:50 | **Stage 4**: the "pick by the shape of the work" slide | The scenarios stay on the "When to use what" page, as homework |
 | 1:55 | Cleanup together | Don't skip it. Run it on screen, and wait until everyone's `Verify` lines are ✔ |
 
 ## If you're running late

@@ -99,7 +99,7 @@ Confirm with `y`. While it runs (~2 minutes), open **CloudFormation → Stacks �
     - `ROLLBACK_COMPLETE`: raise your hand. Run `sam delete --no-prompts`, then deploy again.
     - The region isn't `eu-central-1`: raise your hand. Every command in the guide expects that region.
 
-## 3. Try the API
+## 3. Load the variables
 
 ```bash
 source scripts/env.sh
@@ -111,6 +111,36 @@ source scripts/env.sh
     **Doesn't match?** `API_URL` is empty → the deploy didn't finish. Go back to the previous checkpoint.
 
     Every time you open a **new terminal**, run `source scripts/env.sh` again.
+
+## 4. See a cold start
+
+Do this **right now**, before anything else calls the API: the function hasn't run yet, so the first call has to wake it up.
+
+```bash
+scripts/cold-start.sh
+```
+
+The script calls `/health` 5 times and prints how long each call took, plus two numbers the function reports about itself.
+
+!!! checkpoint "Checkpoint: one slow call, then fast ones"
+    Something like:
+
+    ```text
+    call 1: 0.95s  {"ok": true, "instance_age_seconds": 0.4, "invocations_on_this_instance": 1}
+    call 2: 0.06s  {"ok": true, "instance_age_seconds": 1.5, "invocations_on_this_instance": 2}
+    call 3: 0.05s  {"ok": true, "instance_age_seconds": 1.6, "invocations_on_this_instance": 3}
+    ```
+
+    - **Call 1 is slow** (up to ~1 second), `instance_age_seconds` is close to 0 and the count is 1: that's the **cold start**. AWS prepared a fresh environment and ran the startup code (imports, the database client) once.
+    - **Calls 2–5 are fast**, the age keeps growing and the count goes 2, 3, 4, 5: the **same warm environment** answered every call.
+
+    **Doesn't match?** The count doesn't start at 1 and every call is fast → the function was already warm (something called it first). That's fine: you've seen the warm half. A function that sits idle for a while (often 10+ minutes) goes cold again.
+
+!!! warning "Don't change things by hand"
+    If you changed the function's settings in the console now, the template would still say the old value, and the next deploy would set it back.
+    **The template is the source of truth**, not the console and not the CLI. Changes made by hand are called *drift*.
+
+## 5. Try the API
 
 ```bash
 curl -s $API_URL/health
@@ -138,23 +168,7 @@ curl -s $API_URL/sites -H "x-api-key: $API_KEY"
 
     **Doesn't match?** `Forbidden` even with the key → `API_KEY` is empty, run `source scripts/env.sh`. Right after a deploy the key can take ~30 seconds to start working: wait and try again.
 
-## 4. See a cold start
-
-```bash
-scripts/cold-start.sh
-```
-
-Look at the time of the first call versus the others, and at `instance_age_seconds` and `invocations_on_this_instance`.
-
-!!! checkpoint "Checkpoint: same instance, getting warmer"
-    `instance_age_seconds` keeps growing and `invocations_on_this_instance` counts up: every call was served by **the same** warm environment.
-    If your first call in a while is noticeably slower, that's a cold start: AWS prepared a fresh environment and ran the startup code (imports, the database client) once.
-
-!!! warning "Don't change things by hand"
-    If you changed the function's settings in the console now, the template would still say the old value, and the next deploy would set it back.
-    **The template is the source of truth**, not the console and not the CLI. Changes made by hand are called *drift*.
-
-## 5. Too many calls: the gateway says 429
+## 6. Too many calls: the gateway says 429
 
 The usage plan on our key allows **5 requests per second, with bursts of up to 10**.
 Let's send 40 at once and see who stops us:
