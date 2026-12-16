@@ -22,5 +22,5 @@ export ECR_REPO=uptime-report
 export ECR_URI="$ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/$ECR_REPO"
 
 for v in API_URL API_KEY TABLE_NAME REPORTS_BUCKET ECR_URI; do
-  printf "  %-15s %s\n" "$v" "${!v:-(not deployed yet)}"
+  val=$(printenv "$v"); printf "  %-15s %s\n" "$v" "${val:-(not deployed yet)}"
 done

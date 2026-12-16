@@ -47,10 +47,5 @@ The command prints a link. Open it in your browser, sign in with the user you cr
 scripts/check-env.sh
 ```
 
-You should see only ✔. Note the last line:
-
-```text
-✔ Lambda concurrency limit in this account: 10
-```
-
-Remember that number. We'll come back to it.
+You should see only ✔, and the last line says `All good — see you in class 🚀`.
+Any ✘? Fix it now using the hint on that line. If you can't, email the instructor **before** class, not during it.

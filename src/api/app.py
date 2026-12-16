@@ -2,7 +2,6 @@
 
 Routes:
   GET  /health   public, no API key  -> used to observe cold starts
-  GET  /slow     public, sleeps 2s   -> used to observe concurrency/throttling
   GET  /sites    API key required    -> list monitored sites
   POST /sites    API key required    -> add a site {"url": "https://..."}
 """
@@ -37,11 +36,6 @@ def health(_event):
     })
 
 
-def slow(_event):
-    time.sleep(2)  # simulates a slow downstream dependency
-    return _response(200, {"slept": 2})
-
-
 def list_sites(_event):
     items = TABLE.scan().get("Items", [])
     return _response(200, {"sites": items})
@@ -62,7 +56,6 @@ def add_site(event):
 
 ROUTES = {
     ("GET", "/health"): health,
-    ("GET", "/slow"): slow,
     ("GET", "/sites"): list_sites,
     ("POST", "/sites"): add_site,
 }

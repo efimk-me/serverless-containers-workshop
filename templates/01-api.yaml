@@ -56,13 +56,6 @@ Resources:
             Path: /health
             Method: GET
             Auth: { ApiKeyRequired: false }   # public route
-        Slow:
-          Type: Api
-          Properties:
-            RestApiId: !Ref UptimeApi
-            Path: /slow
-            Method: GET
-            Auth: { ApiKeyRequired: false }   # public route (for the concurrency demo)
         ListSites:
           Type: Api
           Properties:

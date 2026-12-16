@@ -56,13 +56,6 @@ Resources:
             Path: /health
             Method: GET
             Auth: { ApiKeyRequired: false }   # public route
-        Slow:
-          Type: Api
-          Properties:
-            RestApiId: !Ref UptimeApi
-            Path: /slow
-            Method: GET
-            Auth: { ApiKeyRequired: false }   # public route (for the concurrency demo)
         ListSites:
           Type: Api
           Properties:
@@ -82,7 +75,7 @@ Resources:
     Properties:
       CodeUri: ../src/checker
       Handler: app.handler
-      Timeout: 120            # hard ceiling is 900s (15 min) — remember this for stage 3
+      Timeout: 120            # hard ceiling is 1800s (30 min) — remember this for stage 3
       Policies:
         - DynamoDBCrudPolicy: { TableName: !Ref SitesTable }
         - EventBridgePutEventsPolicy: { EventBusName: default }

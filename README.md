@@ -16,7 +16,7 @@ templates/        SAM templates, one per stage (each one = previous + new resour
   03-container-infra.yaml + S3 bucket, IAM roles, log group for the Fargate job
 src/              Lambda functions (api, checker, notifier)
 report/           Container: Dockerfile + report job + ECS task definition template
-scripts/          check-env, env loader, cold-start & load demos, Fargate fallback, cleanup
+scripts/          check-env, env loader, cold-start demo, Fargate fallback, cleanup
 tests/            Local tests (pytest + moto), no AWS account needed
 docs/             The workshop guide (MkDocs → GitHub Pages)
 ```
