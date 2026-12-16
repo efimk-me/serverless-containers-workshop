@@ -34,28 +34,37 @@ flowchart LR
 
 | Stage | What we add | The architecture question |
 |---|---|---|
-| **1** :purple_circle: | API Gateway, Lambda, DynamoDB | How do you expose a function to the world, and who is allowed to call it? What happens when 50 requests arrive at once? |
+| **1** :purple_circle: | API Gateway, Lambda, DynamoDB | How do you put a function on the internet, and who is allowed to call it? What happens when one client calls too much? |
 | **2** :yellow_circle: | EventBridge Scheduler, Event Bus | What runs code when no user clicks anything? How does one component tell another something without knowing it exists? |
-| **3** :green_circle: | Docker, ECR, ECS Fargate | What do you do when the job takes longer than 15 minutes? |
+| **3** :green_circle: | Docker, ECR, ECS Fargate | What do you do when the job takes longer than 30 minutes? |
 | **4** | Discussion | When Lambda, when a container, when EC2? |
 
 ## Schedule (2 hours)
 
 | Time | What |
 |---|---|
-| 0:00 – 0:20 | [Part A: Theory](theory.md) ([slides](slides/index.html)). The service map and the right questions |
-| 0:20 – 0:50 | [Stage 1: API + Lambda](stages/1-api.md) |
+| 0:00 – 0:25 | [Part A: Theory](theory.md) ([slides](slides/index.html)). The service map and the right questions, with a ✋ stop after every section |
+| 0:25 – 0:50 | [Stage 1: API + Lambda](stages/1-api.md) |
 | 0:50 – 1:05 | ☕ Break |
 | 1:05 – 1:25 | [Stage 2: Events & schedules](stages/2-events.md) |
-| 1:25 – 1:48 | [Stage 3: Containers & Fargate](stages/3-containers.md) |
-| 1:48 – 2:00 | [Stage 4: When to use what](decisions.md) + [Cleanup](cleanup.md) |
+| 1:25 – 1:50 | [Stage 3: Containers & Fargate](stages/3-containers.md) |
+| 1:50 – 1:55 | [Stage 4: When to use what](decisions.md) |
+| 1:55 – 2:00 | [Cleanup](cleanup.md), together, on screen |
 
 ## How we work
 
-- **Follow along or run ahead.** Each stage stands on its own. Do it with the instructor or on your own pace.
-- **Stuck?** Each stage starts from a complete template (`templates/0X-*.yaml`). You can always jump to the next stage.
+- **We move together.** After every step there's a green **Checkpoint** box with what you should see. It matches? Thumbs up. It doesn't? Raise your hand **right away**: we fix it before anyone moves on.
+- **Every theory section ends with ✋ Stop. Your turn.** A question to answer in pairs, and time for your questions. We don't skip it.
+- **New word?** Check the [Glossary](glossary.md), or ask. If a word isn't explained, that's our bug, not yours.
 - **The purple boxes** :material-file-document-outline: are the point. Each one is an architecture decision: what we chose, the alternatives, the cost, and when we'd choose differently.
+- **The console is for looking only.** Everything is created from the templates and scripts, so cleanup can find it. Things you create by clicking can cost money and won't be cleaned up.
 
-!!! warning "Cost"
-    Everything is within the free tier, except a few minutes of Fargate (less than a cent).
-    Always finish with [Cleanup](cleanup.md).
+!!! warning "What it costs: ~$0"
+    | Stage | Cost |
+    |---|---|
+    | 1 · API Gateway, Lambda, DynamoDB | $0, inside the free tier |
+    | 2 · EventBridge Scheduler and Event Bus | $0, inside the free tier |
+    | 3 · One run of a Fargate task, and an image in ECR for an hour | A fraction of a cent, covered by the new-account credits |
+
+    Always finish with [Cleanup](cleanup.md): it returns the account to how it was before class.
+    Leaving early? Run `scripts/cleanup.sh` before you go.

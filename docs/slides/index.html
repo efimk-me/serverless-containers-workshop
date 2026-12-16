@@ -69,10 +69,11 @@
   .edge { color: var(--muted); font-size: .5em; text-align: center; }
 
   /* spectrum */
-  .spectrum { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 10px; }
-  .spectrum .box { padding: 16px; }
+  .spectrum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 30px; }
+  .spectrum .box { padding: 26px 24px; font-size: 1.3em; }
+  .spectrum .box p { line-height: 1.35; }
   .spectrum .bar { height: 12px; border-radius: 6px; background: var(--red); margin: 12px 0 6px; }
-  .spectrum-axis { display: flex; justify-content: space-between; font-size: .5em; color: var(--muted); font-weight: 600; margin-top: 18px; border-top: 2px solid var(--line); padding-top: 8px; }
+  .spectrum-axis { display: flex; justify-content: space-between; font-size: .6em; color: var(--muted); font-weight: 600; margin-top: 18px; border-top: 2px solid var(--line); padding-top: 8px; }
 
   /* big numbers */
   .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
@@ -81,9 +82,6 @@
   .stat .l { font-size: .5em; font-weight: 700; margin-top: 10px; text-transform: uppercase; letter-spacing: .06em; }
   .stat .d { font-size: .48em; color: var(--muted); margin-top: 8px; line-height: 1.35; }
 
-  /* formula */
-  .formula { font-size: 1.25em; font-weight: 800; text-align: center; background: var(--purple); color: #fff; border-radius: 18px; padding: 26px; margin: 10px 0 30px; letter-spacing: -.01em; }
-  .formula span { opacity: .7; font-weight: 500; }
 
   /* cold start timeline */
   .timeline { display: flex; height: 70px; border-radius: 12px; overflow: hidden; font-size: .5em; font-weight: 700; margin: 8px 0 4px; }
@@ -103,6 +101,195 @@
   .reveal .progress { color: var(--purple); height: 4px; }
   .footer { position: fixed; left: 24px; bottom: 16px; font-size: 13px; color: var(--muted); z-index: 10; font-family: Inter; }
   .footer a { color: var(--muted); }
+
+  /* "think of it as" analogy callout */
+  .analogy { background: var(--green-soft); border-left: 6px solid var(--green); border-radius: 10px; padding: 12px 18px; font-size: .6em; line-height: 1.35; margin-top: 18px; }
+  .analogy b { color: var(--green); text-transform: uppercase; letter-spacing: .1em; font-size: .8em; margin-right: 8px; }
+
+  /* STOP · your turn */
+  section.stop { display: flex !important; flex-direction: column; justify-content: center; }
+  section.stop .stop-tag { font-size: 1.6em; font-weight: 800; color: var(--red); letter-spacing: -.02em; line-height: 1; margin-bottom: .4em; }
+  section.stop .question { margin-bottom: 26px; }
+  section.stop .yours { font-size: .7em; color: var(--muted); border-top: 2px solid var(--line); padding-top: 16px; }
+  section.stop .yours b { color: var(--ink); }
+
+  /* "you are here" mini map */
+  .map { display: flex; flex-direction: column; gap: 8px; margin-top: 30px; font-size: .56em; font-weight: 700; }
+  .map .r { display: flex; gap: 8px; align-items: center; opacity: .28; }
+  .map .r.on { opacity: 1; }
+  .map .r span { border: 2px solid var(--line); border-radius: 8px; padding: 4px 10px; background: #fff; }
+  .map .r.s1 span { border-color: var(--purple); background: var(--purple-soft); }
+  .map .r.s2 span { border-color: var(--amber); background: var(--amber-soft); }
+  .map .r.s3 span { border-color: var(--teal); background: var(--teal-soft); }
+  .map .r .here { border: none; background: none; color: var(--red); }
+  .map span.hl { outline: 3px solid var(--red); outline-offset: 2px; }
+
+  /* welcome: stages + schedule */
+  .stages { display: grid; grid-template-columns: 1fr; gap: 16px; margin-top: 10px; }
+  .stage { display: grid; grid-template-columns: 140px 280px 1fr; gap: 20px; align-items: center; border: 2px solid var(--line); background: #fff; border-radius: 14px; padding: 18px 22px; font-size: .68em; }
+  .stage .n { font-weight: 800; font-size: 1.15em; }
+  .stage .w { color: var(--muted); font-weight: 600; }
+  .stage .q { font-weight: 700; line-height: 1.3; }
+  .stage.s1 { border-color: var(--purple); background: var(--purple-soft); } .stage.s1 .n { color: var(--purple); }
+  .stage.s2 { border-color: var(--amber); background: var(--amber-soft); } .stage.s2 .n { color: #9a6a00; }
+  .stage.s3 { border-color: var(--teal); background: var(--teal-soft); } .stage.s3 .n { color: var(--teal); }
+  .sched { display: flex; height: 150px; border-radius: 14px; overflow: hidden; margin: 40px 0 10px; font-size: .56em; font-weight: 700; }
+  .sched div { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; line-height: 1.2; padding: 0 4px; border-right: 2px solid #fff; }
+  .sched div small { font-weight: 500; opacity: .8; }
+  .sched-times { display: flex; font-size: .5em; color: var(--muted); font-weight: 700; }
+
+  /* serverless ladder: car analogy <-> AWS */
+  .ladder { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 22px; }
+  .rung { border: 2px solid var(--line); background: #fff; border-radius: 14px; padding: 22px 20px; display: flex; flex-direction: column; }
+  .rung .ico { font-size: 2.4em; line-height: 1; }
+  .rung .car { font-size: .78em; white-space: nowrap; font-weight: 800; margin-top: 6px; margin-bottom: 4px; }
+  .rung .why { font-size: .54em; color: var(--muted); line-height: 1.35; margin-top: 6px; min-height: 4.2em; }
+  .rung .aws { font-size: .8em; font-weight: 800; color: var(--purple); margin-top: 12px; padding-top: 10px; border-top: 2px dashed var(--line); }
+  .rung .aws small { display: block; font-weight: 500; color: var(--muted); font-size: .7em; margin-top: 2px; }
+  .rung .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 14px; }
+  .rung .chips span { font-size: .44em; font-weight: 700; padding: .25em .6em; border-radius: 999px; border: 1.5px solid var(--ink); }
+  .rung .chips span.aws-does { border-color: var(--line); color: #b7b0c8; text-decoration: line-through; }
+  .rung.r1 { border-color: var(--red); } .rung.r2 { border-color: var(--amber); } .rung.r3 { border-color: var(--teal); } .rung.r4 { border-color: var(--green); background: var(--green-soft); }
+  .ladder-axis { display: flex; justify-content: space-between; font-size: .52em; color: var(--muted); font-weight: 700; margin-top: 10px; }
+
+  /* meet the services */
+  .cast { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+  .actor { display: grid; grid-template-columns: 70px 1fr; grid-template-rows: auto 1fr; gap: 6px 16px; align-items: start; border: 2px solid var(--line); border-left-width: 10px; background: #fff; border-radius: 14px; padding: 18px 22px; }
+  .actor .ico { font-size: 1.8em; line-height: 1; grid-row: span 2; }
+  .actor .name { font-size: .9em; font-weight: 800; }
+  .actor .one { font-size: .64em; line-height: 1.35; }
+  .actor .like { font-size: .56em; color: var(--green); font-weight: 700; }
+  .actor.s1 { border-color: var(--purple); } .actor.s2 { border-color: var(--amber); } .actor.s3 { border-color: var(--teal); }
+  .actor.s4 { border-color: var(--green); background: var(--green-soft); } .actor.wide { grid-column: 1 / -1; }
+  .actor.s4 .ico { font-family: Inter, sans-serif; font-weight: 800; color: var(--green); text-align: center; }
+
+  /* three pillars of serverless */
+  .temple { margin: 18px auto 0; width: 92%; }
+  .roof { background: var(--purple); color: #fff; font-weight: 800; font-size: .9em; text-align: center; padding: 26px 0 12px; clip-path: polygon(50% 0, 100% 78%, 100% 100%, 0 100%, 0 78%); letter-spacing: .02em; }
+  .beam { height: 10px; background: var(--purple); opacity: .35; margin: 6px 0 14px; border-radius: 4px; }
+  .pillars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; padding: 0 3%; }
+  .pillar { background: #fff; border: 2px solid var(--purple); border-top-width: 10px; border-radius: 6px 6px 12px 12px; padding: 34px 20px 30px; text-align: center; min-height: 250px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; }
+  .pillar .ico { font-size: 3.6em; line-height: 1; }
+  .pillar h3 { font-size: 1.05em; margin: 22px 0 0; color: var(--purple); }
+  .pillar p { font-size: .62em; line-height: 1.4; margin: 0 0 12px; }
+  .pillar .taxi { font-size: .58em; font-weight: 700; margin-top: 18px; line-height: 1.3; background: #ffd23f; color: var(--ink); border-radius: 999px; padding: .35em .9em; }
+  .base { height: 14px; background: var(--purple-soft); border: 2px solid var(--purple); border-radius: 4px; margin-top: 12px; }
+
+  /* about me */
+  .about { display: grid; grid-template-columns: 1fr 300px; gap: 50px; align-items: center; margin-top: 10px; }
+  .about .facts { display: flex; flex-direction: column; gap: 34px; }
+  .about .fact { display: flex; align-items: center; gap: 22px; font-size: 1.1em; font-weight: 700; }
+  .about .fact .ico { font-size: 1.7em; width: 64px; text-align: center; }
+  .about .cover { width: 300px; height: 420px; border-radius: 6px 14px 14px 6px; box-shadow: 0 14px 34px rgba(29,21,48,.28); object-fit: cover; }
+  .about .cover.placeholder { background: linear-gradient(160deg, var(--purple), var(--ink)); color: #fff; display: flex; flex-direction: column; justify-content: center; padding: 30px; box-sizing: border-box; font-size: .8em; font-weight: 800; line-height: 1.2; border-left: 14px solid #4b2a8f; }
+  .about .cover.placeholder small { display: block; margin-top: 14px; font-size: .55em; font-weight: 600; opacity: .8; }
+
+  /* trigger lanes animation */
+  .lanes { display: flex; flex-direction: column; gap: 44px; margin-top: 30px; }
+  .lane { position: relative; height: 175px; border: 2px dashed var(--line); border-radius: 18px; background: #fff; }
+  .lane .node { position: absolute; top: 50%; transform: translate(-50%,-50%); width: 210px; padding: 14px 6px; border-radius: 14px; text-align: center; font-weight: 800; font-size: .7em; line-height: 1.2; border: 2px solid var(--line); background: #fff; z-index: 2; }
+  .lane .node .i { display: block; font-size: 1.9em; margin-bottom: 4px; }
+  .lane .n1 { left: 12%; } .lane .n2 { left: 50%; } .lane .n3 { left: 88%; }
+  .lane .apigw { border-color: var(--purple); background: var(--purple-soft); color: var(--purple); }
+  .lane .queue { border-color: var(--amber); background: var(--amber-soft); color: #8a6000; }
+  .lane .fn { border-color: var(--green); background: #e8f5e9; color: #1b5e20; }
+  .lane .track { position: absolute; top: 50%; left: 12%; right: 12%; height: 3px; background: var(--line); z-index: 1; }
+  .lane .dot { position: absolute; top: 50%; transform: translate(-50%,-50%); font-size: 1.5em; filter: drop-shadow(0 3px 4px rgba(0,0,0,.25)); z-index: 3; opacity: 0; }
+  .lane .badge { position: absolute; top: -20px; left: 22px; font-size: .55em; font-weight: 800; letter-spacing: .08em; padding: .25em .8em; border-radius: 999px; color: #fff; z-index: 4; }
+  .lane .badge.sync { background: var(--purple); } .lane .badge.async { background: #c98a00; }
+  .lane .status { position: absolute; left: 12%; bottom: 8px; transform: translateX(-50%); font-size: .5em; font-weight: 700; white-space: nowrap; opacity: 0; }
+  /* sync lane: request out, response back, caller waits the whole time */
+  .fragment.visible .lane-sync .req  { animation: trg-req 5s linear infinite; }
+  .fragment.visible .lane-sync .resp { animation: trg-resp 5s linear infinite; }
+  .fragment.visible .lane-sync .wait { animation: trg-wait 5s linear infinite; color: var(--purple); }
+  @keyframes trg-req  { 0% { left: 12%; opacity: 1; } 42% { left: 88%; opacity: 1; } 43%,100% { left: 88%; opacity: 0; } }
+  @keyframes trg-resp { 0%,47% { left: 88%; opacity: 0; } 48% { left: 88%; opacity: 1; } 90% { left: 12%; opacity: 1; } 91%,100% { left: 12%; opacity: 0; } }
+  @keyframes trg-wait { 0%,4% { opacity: 0; } 6%,88% { opacity: 1; } 90%,100% { opacity: 0; } }
+  /* async lane: message dropped in the queue, sender moves on, Lambda picks it up later */
+  .fragment.visible .lane-async .msg  { animation: trg-msg 5s linear infinite; }
+  .fragment.visible .lane-async .pick { animation: trg-pick 5s linear infinite; }
+  .fragment.visible .lane-async .done { animation: trg-done 5s linear infinite; color: #8a6000; }
+  @keyframes trg-msg  { 0% { left: 12%; opacity: 1; } 25% { left: 50%; opacity: 1; } 26%,100% { left: 50%; opacity: 0; } }
+  @keyframes trg-pick { 0%,49% { left: 50%; opacity: 0; } 50% { left: 50%; opacity: 1; } 78% { left: 88%; opacity: 1; } 79%,100% { left: 88%; opacity: 0; } }
+  @keyframes trg-done { 0%,26% { opacity: 0; } 30%,92% { opacity: 1; } 95%,100% { opacity: 0; } }
+
+  /* cold start: segments draw in left to right */
+  .reveal .timeline .fragment.grow { opacity: 1; visibility: visible; transform: none; clip-path: inset(0 100% 0 0); transition: clip-path 1.1s ease-out; }
+  .reveal .timeline .fragment.grow.visible { clip-path: inset(0 0 0 0); }
+  .cs-row { display: flex; align-items: center; gap: 18px; }
+  .cs-row .timeline { flex: 1; margin: 8px 0 4px; }
+  .cs-row .req { font-size: 1.3em; }
+  .cs-row .clock { font-size: .6em; font-weight: 800; white-space: nowrap; min-width: 120px; }
+  .tl-label .tag-reuse { background: var(--teal-soft); color: var(--teal); border-radius: 999px; padding: .15em .7em; margin-left: 10px; text-transform: none; letter-spacing: 0; }
+
+  /* two front doors */
+  .doors { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 40px; }
+  .door { border: 3px solid var(--line); border-radius: 22px; padding: 34px 30px; text-align: center; background: #fff; }
+  .door .i { font-size: 3.2em; line-height: 1; }
+  .door h3 { margin: 18px 0 10px; font-size: 1.1em; }
+  .door p { font-size: .72em; color: var(--muted); margin: 0; line-height: 1.35; }
+  .door .price { display: inline-block; margin-top: 18px; font-size: .62em; font-weight: 800; padding: .3em 1em; border-radius: 999px; }
+  .door.gw { border-color: var(--purple); } .door.gw h3 { color: var(--purple); } .door.gw .price { background: var(--purple-soft); color: var(--purple); }
+  .door.url { border-color: var(--green); } .door.url h3 { color: #1b5e20; } .door.url .price { background: #e8f5e9; color: #1b5e20; }
+
+  /* eventbridge two faces animation */
+  .lane .clock-node { border-color: var(--amber); background: var(--amber-soft); color: #8a6000; }
+  .lane .bus-node { border-color: var(--purple); background: var(--purple-soft); color: var(--purple); }
+  .lane .badge.time { background: #c98a00; } .lane .badge.event { background: var(--purple); }
+  .lane .code { position: absolute; left: 31%; top: 14px; transform: translateX(-50%); font-family: ui-monospace, Menlo, monospace; font-size: .5em; font-weight: 700; color: #8a6000; background: var(--amber-soft); padding: .15em .6em; border-radius: 8px; }
+  .lane .evname { position: absolute; left: 31%; top: 14px; transform: translateX(-50%); font-size: .5em; font-weight: 800; color: var(--red); }
+  .fragment.visible .lane-time .clock-node .i { display: inline-block; animation: eb-ring 4s ease-in-out infinite; }
+  .fragment.visible .lane-time .tick { animation: eb-tick 4s linear infinite; }
+  @keyframes eb-ring { 0%,6%,14%,100% { transform: rotate(0); } 8% { transform: rotate(-18deg); } 10% { transform: rotate(18deg); } 12% { transform: rotate(-12deg); } }
+  @keyframes eb-tick { 0%,8% { left: 12%; opacity: 0; } 10% { left: 12%; opacity: 1; } 45% { left: 50%; opacity: 1; } 46%,100% { left: 50%; opacity: 0; } }
+  .fragment.visible .lane-time .fn-time { animation: eb-glow 4s linear infinite; }
+  @keyframes eb-glow { 0%,45% { box-shadow: none; } 48%,70% { box-shadow: 0 0 0 8px rgba(46,125,50,.25); } 75%,100% { box-shadow: none; } }
+  .fragment.visible .lane-event .ev1 { animation: eb-ev1 5s linear infinite; }
+  .fragment.visible .lane-event .ev2 { animation: eb-ev2 5s linear infinite; }
+  @keyframes eb-ev1 { 0% { left: 12%; opacity: 1; } 35% { left: 50%; opacity: 1; } 36%,100% { left: 50%; opacity: 0; } }
+  @keyframes eb-ev2 { 0%,44% { left: 50%; opacity: 0; } 45% { left: 50%; opacity: 1; } 80% { left: 88%; opacity: 1; } 81%,100% { left: 88%; opacity: 0; } }
+  .fragment.visible .lane-event .bus-node .i { display: inline-block; animation: eb-shout 5s ease-in-out infinite; }
+  @keyframes eb-shout { 0%,34%,50%,100% { transform: scale(1); } 40% { transform: scale(1.35); } }
+
+  /* containers vocabulary: recipe -> meal -> freezer -> heating */
+  .kitchen { display: flex; align-items: stretch; justify-content: space-between; margin-top: 70px; }
+  .kitchen .step { width: 245px; border: 3px solid var(--line); border-radius: 20px; background: #fff; padding: 24px 14px; text-align: center; }
+  .kitchen .step .i { font-size: 3.4em; line-height: 1; display: inline-block; }
+  .kitchen .step h3 { font-size: .95em; margin: 14px 0 6px; }
+  .kitchen .step p { font-size: .68em; color: var(--muted); margin: 0; line-height: 1.3; }
+  .kitchen .arrow { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
+  .kitchen .arrow code { font-size: .5em; white-space: nowrap; }
+  .kitchen .arrow .line { width: 80%; height: 4px; background: var(--teal); border-radius: 2px; position: relative; }
+  .kitchen .arrow .line::after { content: ""; position: absolute; right: -4px; top: -7px; border: 9px solid transparent; border-left: 12px solid var(--teal); border-right: 0; }
+  .reveal .kitchen .arrow.fragment { opacity: 1; visibility: visible; transform: none; clip-path: inset(0 100% 0 0); transition: clip-path .8s ease-out; }
+  .reveal .kitchen .arrow.fragment.visible { clip-path: inset(0 -20px 0 0); }
+  .kitchen .s-file { border-color: #b9a6e0; } .kitchen .s-img { border-color: var(--purple); } .kitchen .s-reg { border-color: #4fa3d1; } .kitchen .s-run { border-color: var(--red); }
+  .kitchen .s-run.visible .i { animation: k-heat 1.6s ease-in-out infinite; }
+  @keyframes k-heat { 0%,100% { transform: scale(1); filter: none; } 50% { transform: scale(1.15); filter: drop-shadow(0 0 10px rgba(229,57,53,.6)); } }
+  @keyframes k-cold { 0% { transform: translateY(-20px); opacity: 0; } 60% { transform: translateY(4px); opacity: 1; } 100% { transform: none; } }
+
+  /* ECS race: a 40-minute job on Lambda vs Fargate */
+  .race { margin-top: 80px; display: flex; flex-direction: column; gap: 60px; }
+  .race .rl { display: grid; grid-template-columns: 170px 1fr 150px; align-items: center; gap: 18px; }
+  .race .who { font-weight: 800; font-size: .95em; }
+  .race .track { position: relative; height: 80px; background: #f1eef8; border-radius: 12px; overflow: visible; }
+  .race .bar { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 12px; }
+  .race .boot { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: repeating-linear-gradient(45deg,#cfc8de 0 8px,#e2ddec 8px 16px); border-radius: 12px 0 0 12px; }
+  .race .wall { position: absolute; left: 67.5%; top: -10px; bottom: -10px; width: 6px; margin-left: -3px; background: var(--red); border-radius: 3px; }
+  .race .wall-label { position: absolute; left: 67.5%; top: -40px; transform: translateX(-50%); font-size: .55em; font-weight: 800; color: var(--red); white-space: nowrap; }
+  .race .end { font-size: .75em; font-weight: 800; opacity: 0; }
+  .race-axis { display: grid; grid-template-columns: 170px 1fr 150px; gap: 18px; margin-top: 8px; }
+  .race-axis .ticks { position: relative; height: 24px; font-size: .5em; color: var(--muted); font-weight: 700; }
+  .race-axis .ticks span { position: absolute; transform: translateX(-50%); }
+  .fragment.visible .rl-lambda .bar { animation: race-lambda 2.6s ease-in forwards; }
+  .fragment.visible .rl-lambda .end { animation: race-show .4s ease-out 2.7s forwards; }
+  @keyframes race-lambda { from { width: 0; } to { width: 67.5%; } }
+  .fragment.visible .rl-fargate .boot { animation: race-boot .9s linear forwards; }
+  .fragment.visible .rl-fargate .bar { animation: race-fargate 3.2s ease-in .9s forwards; }
+  .fragment.visible .rl-fargate .end { animation: race-show .4s ease-out 4.2s forwards; }
+  @keyframes race-boot { from { width: 0; } to { width: 4%; } }
+  @keyframes race-fargate { from { left: 4%; width: 0; } to { left: 4%; width: 86%; } }
+  @keyframes race-show { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
 </style>
 </head>
 <body>
@@ -118,158 +305,273 @@
 </section>
 
 <section>
+  <div class="kicker">About me</div>
+  <h2>Efi Merdler-Kravitz</h2>
+  <div class="about">
+    <div class="facts">
+      <div class="fact"><span class="ico">🏢</span><span>Staff Engineer @ Melio</span></div>
+      <div class="fact"><span class="ico">🦸</span><span>AWS Hero</span></div>
+      <div class="fact"><span class="ico">📘</span><span>Author, <bdi dir="rtl" lang="he">ללמוד Serverless בעברית</bdi></span></div>
+    </div>
+    <img class="cover" src="img/book-cover.jpg" alt="ללמוד Serverless בעברית, book cover">
+  </div>
+  <aside class="notes">~30 seconds. Who I am and why serverless: I run it in production every day, and I wrote the book on it in Hebrew.</aside>
+</section>
+
+<section>
+  <div class="kicker">Today · 2 hours</div>
+  <h2>The plan</h2>
+  <div class="sched">
+    <div style="flex:25;background:var(--ink);color:#fff">Theory</div>
+    <div style="flex:25;background:var(--purple);color:#fff">Stage 1<small>API + Lambda</small></div>
+    <div style="flex:15;background:#e9e6f2;color:var(--ink)">☕ Break</div>
+    <div style="flex:20;background:var(--amber);color:var(--ink)">Stage 2<small>Events</small></div>
+    <div style="flex:25;background:var(--teal);color:#fff">Stage 3<small>Containers</small></div>
+    <div style="flex:5;background:#b9a6e0;color:var(--ink)">4</div>
+    <div style="flex:5;background:var(--red);color:#fff;border-right:none">🧹</div>
+  </div>
+  <div class="sched-times">
+    <div style="flex:25">0:00</div><div style="flex:25">0:25</div><div style="flex:15">0:50</div><div style="flex:20">1:05</div><div style="flex:25">1:25</div><div style="flex:5">1:50</div><div style="flex:5">1:55</div><div style="flex:0;white-space:nowrap">2:00</div>
+  </div>
+  <div class="row" style="margin-top:44px;font-size:.75em">
+    <div class="col"><b>Stage 4</b> · when to use what: Lambda, container or EC2</div>
+    <div class="col"><b>🧹 Cleanup</b> · together, on screen, until every account is empty</div>
+  </div>
+  <aside class="notes">Theory has a ✋ stop after every section. Point at the break: whoever finishes stage 1 early can start the stage 2 deploy before it. Cleanup is on the plan on purpose, and it's not optional.</aside>
+</section>
+
+<section>
+  <div class="kicker">First, one word</div>
+  <h2>"Serverless" doesn't mean no servers</h2>
+  <p>There are servers. <strong>You just never see them, patch them or pay for them while they sit idle.</strong></p>
+  <div class="kicker" style="margin:4px 0 0;color:var(--green)">Think of it as</div>
+  <div class="ladder">
+    <div class="rung r1 fragment"><div class="ico">🏠🚗</div><div class="car">Owning a car</div><div class="aws">Your own servers<small>in your own data center</small></div><div class="chips"><span>hardware</span><span>OS & patches</span><span>scaling</span><span>idle time</span></div></div>
+    <div class="rung r2 fragment"><div class="ico">🔑🚗</div><div class="car">Leasing a car</div><div class="aws">EC2<small>AWS owns the machine, you run it</small></div><div class="chips"><span class="aws-does">hardware</span><span>OS & patches</span><span>scaling</span><span>idle time</span></div></div>
+    <div class="rung r3 fragment"><div class="ico">⏱️🚙</div><div class="car">Renting by the hour</div><div class="aws">Managed services<small>ECS Fargate, RDS</small></div><div class="chips"><span class="aws-does">hardware</span><span class="aws-does">OS & patches</span><span>scaling</span><span>idle time</span></div></div>
+    <div class="rung r4 fragment"><div class="ico">🚕</div><div class="car">Taking a taxi</div><div class="aws">Serverless<small>Lambda, API Gateway, DynamoDB</small></div><div class="chips"><span class="aws-does">hardware</span><span class="aws-does">OS & patches</span><span class="aws-does">scaling</span><span class="aws-does">idle time</span></div></div>
+  </div>
+  <div class="ladder-axis"><span></span><span>less to run, less paid while idle ▶</span></div>
+  <aside class="notes">~2 min. Say: you hand AWS your code (or your container) and say when to run it. AWS finds a machine, runs it, and bills you for the time it actually ran. Then reveal the four cars one by one (each is a fragment). For each one ask: who changes the oil? who pays while it's parked? Students know EC2 from earlier sessions: EC2 is leasing, not owning. AWS owns the hardware, you still run everything on it and pay while it's idle. Serverless = you rent a result, not a machine. The chips at the bottom are the whole story: they get crossed out one by one. (Bold chip = you handle it, crossed out = AWS handles it.) What to say per card: Owning: You buy it, insure it, park it, fix it. You pay even when it sits in the garage. · Leasing: No buying, but you still fuel it, service it and park it. Same bill, driven or not. · Renting by the hour: The rental company services it. You drive, and pay for the hours you keep it. · Taxi: Pay per ride. No ride, no bill. Someone else worries about the engine.</aside>
+</section>
+
+<section>
+  <div class="kicker">What makes it serverless</div>
+  <h2>The three pillars</h2>
+  <div class="temple">
+    <div class="roof">Serverless</div>
+    <div class="beam"></div>
+    <div class="pillars">
+      <div class="pillar fragment fade-up"><div class="ico">🛠️</div><h3>Managed service</h3><div class="taxi">🚕 You don't change the oil</div></div>
+      <div class="pillar fragment fade-up"><div class="ico">📉</div><h3>Scales to zero</h3><div class="taxi">🚕 None at night, more at rush hour</div></div>
+      <div class="pillar fragment fade-up"><div class="ico">🧾</div><h3>Pay for usage</h3><div class="taxi">🚕 Pay per ride</div></div>
+    </div>
+    <div class="base"></div>
+  </div>
+  <p class="small fragment fade-in" style="margin-top:20px;text-align:center">Missing a pillar? Then it's <strong>managed</strong>, but not <strong>serverless</strong>.</p>
+  <aside class="notes">~2 min. One click per pillar. What to say per pillar: Managed service: No servers to set up, patch or watch. AWS runs the machines. (You don't change the taxi's oil) · Scales to zero: No traffic? Nothing runs. A spike? AWS adds capacity on its own. (No taxi idles for you at night. More at rush hour) · Pay for usage: Billed per request and per millisecond. Idle costs nothing. (You pay per ride). Then test it: which of our services have all three? Lambda, API Gateway, DynamoDB (on-demand) and EventBridge: yes. Fargate: managed, and billed per second, but it doesn't scale to zero by itself. Our report task does reach zero because it ends; an ECS service keeps its tasks running and billing. RDS: managed, but the database runs (and bills) all night. That's the line between "managed" and "serverless".</aside>
+</section>
+
+<section>
+  <div class="kicker">Before we build · meet the services</div>
+  <h2>Five services</h2>
+  <div class="cast">
+    <div class="actor s1 fragment fade-up"><div class="ico">🚪</div><div class="name">API Gateway</div><div class="one">The public front door of your API. Checks who's calling and how much, then hands the request to your code.</div></div>
+    <div class="actor s1 fragment fade-up"><div class="ico">🗄️</div><div class="name">DynamoDB</div><div class="one">A serverless database. Stores and fetches items by key in milliseconds, with no database server to run.</div></div>
+    <div class="actor s2 fragment fade-up"><div class="ico">📣</div><div class="name">EventBridge</div><div class="one">Runs code on a schedule, and carries "something happened" messages from one part of the system to another.</div></div>
+    <div class="actor s3 fragment fade-up"><div class="ico">📦</div><div class="name">ECS (with Fargate)</div><div class="one">Runs your containers on AWS. With Fargate, AWS brings the machines too.</div></div>
+    <div class="actor s4 wide fragment fade-up"><div class="ico">λ</div><div class="name">Lambda</div><div class="one">Runs your code only when something triggers it: a request, a schedule, an event. Nothing runs in between.</div></div>
+  </div>
+  <aside class="notes">~1.5 min. One click per service. Comparisons to say: API Gateway: Like a building's reception desk · DynamoDB: Like a huge shared spreadsheet, looked up by ID · EventBridge: Like an alarm clock plus a radio station · ECS (with Fargate): Like a kitchen that heats your ready meals · Lambda: Like a taxi: you pay per ride. At the end, say: and Lambda, the taxi, runs our code. Now let's see where each one fits. Just the one-liner and the comparison: details come in each theory section. The colors match the next slide: purple = stage 1, amber = stage 2, teal = stage 3. Lambda, in green, appears in stages 1 and 2: it runs the api, checker and notifier.</aside>
+</section>
+
+<section>
   <div class="kicker">What we'll build</div>
   <h2>Uptime Monitor</h2>
+  <p class="small muted" style="margin-top:-.4em">A small system that checks whether websites are alive and tells you when one goes down.</p>
   <div class="flow" style="margin-bottom:18px">
     <div class="node">curl<small>user</small></div><div class="edge">→<br>API key</div>
     <div class="node p">API Gateway</div><div class="edge">→</div>
     <div class="node p">λ api</div><div class="edge">→</div>
     <div class="node p">DynamoDB<small>sites</small></div>
   </div>
-  <div class="flow" style="margin-bottom:18px">
+  <div class="flow fragment fade-up" style="margin-bottom:18px">
     <div class="node a">Scheduler<small>every 5 min</small></div><div class="edge">→</div>
     <div class="node a">λ checker</div><div class="edge">→<br>SiteDown</div>
     <div class="node a bus">Event Bus</div><div class="edge">→<br>rule</div>
     <div class="node a">λ notifier</div>
   </div>
-  <div class="flow">
+  <div class="flow fragment fade-up">
     <div class="node t">Dockerfile</div><div class="edge">→</div>
     <div class="node t">ECR</div><div class="edge">→</div>
     <div class="node t">Fargate task<small>40-min report</small></div><div class="edge">→</div>
     <div class="node t">S3<small>report.html</small></div>
   </div>
-  <aside class="notes">One system, three stages, each color is a stage. Every service is here because the system needed it. Point out: stage 1 purple = request/response, stage 2 amber = no user involved, stage 3 teal = long job.</aside>
+  <aside class="notes">One system, three stages, each color is a stage. Click twice: the amber row, then the teal row, appear one stage at a time. Every service is here because the system needed it. Purple = a user asks for something. Amber = nobody asks, it runs on its own. Teal = a long job. This map comes back at the start of every section, so they always know where the detail fits.</aside>
 </section>
+
+<section>
+  <div class="kicker">Four stages, four questions</div>
+  <h2>Each stage answers one architecture question</h2>
+  <div class="stages">
+    <div class="stage s1"><div class="n">Stage 1</div><div class="w">API Gateway · Lambda · DynamoDB</div><div class="q">How do you put a function on the internet, who may call it, and what if one client calls too much?</div></div>
+    <div class="stage s2"><div class="n">Stage 2</div><div class="w">EventBridge Scheduler · Event Bus</div><div class="q">What runs code when no user clicks anything? How does one part tell another without knowing it exists?</div></div>
+    <div class="stage s3"><div class="n">Stage 3</div><div class="w">Docker · ECR · ECS Fargate</div><div class="q">What do you do when the job takes longer than Lambda's 30 minutes?</div></div>
+    <div class="stage"><div class="n">Stage 4</div><div class="w">Discussion</div><div class="q">When Lambda, when a container, when EC2?</div></div>
+  </div>
+  <aside class="notes">Every service is in the system because the system needed it, not because it was on a list. Same colors as the diagram: purple, amber, teal. The questions matter more than the service names.</aside>
+</section>
+
+<section>
+  <div class="kicker">How we work today</div>
+  <h2>Five rules</h2>
+  <div class="row" style="flex-wrap:wrap;gap:16px">
+    <div class="box col red" style="min-width:30%"><h3>✋ Stop. Your turn.</h3><p>Every theory section ends with a question for you.</p></div>
+    <div class="box col" style="min-width:30%"><h3>📖 New word?</h3><p>Ask, or check the Glossary in the guide. If a word isn't explained, that's our bug, not yours.</p></div>
+    <div class="box col purple" style="min-width:30%"><h3>🟪 The purple boxes</h3><p>In the guide, each one is a decision: what we chose, the alternatives, the cost, and when we'd choose differently. They're the point.</p></div>
+    <div class="box col amber" style="min-width:30%"><h3>👀 Console = look only</h3><p>We create everything from templates and scripts, so cleanup can find it. Clicking "Create" can cost money.</p></div>
+    <div class="box col" style="min-width:30%;border-style:dashed"><h3>🧹 Leaving early?</h3><p>Run <code>scripts/cleanup.sh</code> before you go.</p></div>
+  </div>
+  <aside class="notes">If someone asks about cost: everything stays in the free tier except Fargate, which is a fraction of a cent (Free-plan credits cover it). The only real risk is skipping cleanup. Say the stop rule now, before the first section, so the first stop doesn't surprise anyone. The stop questions are answered in pairs, then time for their own questions; we don't skip it. Checkpoints come later, in the hands-on reminder slide. The goal today is that everyone finishes, not that we finish fast.</aside>
+</section>
+
 
 <!-- ============ SPECTRUM ============ -->
 <section class="divider">
   <div class="num">01</div>
   <h1>How much control<br>do you want to buy?</h1>
+  <aside class="notes">Zoom out first: before any service, the one big idea of the day.</aside>
 </section>
 
 <section>
   <div class="kicker">The compute spectrum</div>
   <h2>Who manages what</h2>
   <div class="spectrum">
-    <div class="box red"><h3>EC2</h3><p>You manage: OS, patches, scaling, capacity, the code</p><div class="bar" style="width:100%"></div></div>
-    <div class="box amber"><h3>ECS on EC2</h3><p>You manage: the servers under the containers, the image</p><div class="bar" style="width:72%;background:var(--amber)"></div></div>
-    <div class="box teal"><h3>ECS Fargate</h3><p>You manage: the image and the task size</p><div class="bar" style="width:45%;background:var(--teal)"></div></div>
-    <div class="box green"><h3>Lambda</h3><p>You manage: the function code</p><div class="bar" style="width:20%;background:var(--green)"></div></div>
+    <div class="box red"><h3>EC2</h3><p>You manage: OS, patches, scaling, capacity, the code</p></div>
+    <div class="box teal"><h3>ECS</h3><p>with <b style="color:var(--teal)">Fargate</b> or <b style="color:#b07a00">EC2</b> underneath</p><p>You manage: the image <span style="color:#b07a00">(+ the servers, on EC2)</span></p></div>
+    <div class="box green"><h3>Lambda</h3><p>You manage: just the function code</p></div>
   </div>
-  <div class="spectrum-axis"><span>◀ more control</span><span>your operational work (bar)</span><span>less to run ▶</span></div>
-  <aside class="notes">Walk left to right. The bar is how much you operate. Ask: who has patched an OS at 2am? That's the left side.</aside>
+  <div class="spectrum-axis"><span>◀ more control</span><span>less to run ▶</span></div>
+  <aside class="notes">Walk left to right: each step, you run less. Analogies to say out loud: EC2 = leasing a car; ECS = renting by the hour (Fargate) or leasing a fleet (EC2); Lambda = a taxi, pay per ride. ECS is one service with two engines: on Fargate AWS runs the machines; on EC2 you also run the servers. Moving right means less ops, less control (limits on run time, memory, networking) and pay-per-use pricing. Key message of the session: there is no "right" end, only a fit to the work. They know EC2; ECS and Fargate are new: "ECS runs containers for you; Fargate means you don't even see the machines underneath." Details come in section 6, keep it to one sentence here.</aside>
 </section>
 
-<section>
-  <div class="kicker">Moving right means</div>
-  <div class="row" style="margin-top:20px">
-    <div class="box col green fragment"><h3>Less ops</h3><p>No servers, no patching, no capacity planning</p></div>
-    <div class="box col red fragment"><h3>Less control</h3><p>Limits on run time, memory, networking, runtime</p></div>
-    <div class="box col purple fragment"><h3>Different pricing</h3><p>Pay for actual use, not for the time a server is on</p></div>
-  </div>
-  <p class="statement fragment" style="margin-top:50px">There is no "right" end.<br><span class="muted">There is a fit to the work.</span></p>
-  <aside class="notes">Key message of the whole session. Repeat it at the end.</aside>
+<section class="stop">
+  <div class="stop-tag">✋ Stop. Your turn.</div>
+  <div class="question"><span class="tag">Answer in pairs · 1 min</span>Your side project gets 20 visitors a day.<br>Taxi (Lambda) or a leased car (EC2)?<br><span class="muted" style="font-weight:500;font-size:.75em">And what if it got 2,000 visitors every second, all day?</span></div>
+  <aside class="notes">Then ask: what was unclear in this part? Don't move on until you've heard at least two questions. ~2 min. Actually wait. Count to 10 in silence before rescuing them. If nobody talks, ask one person by name, kindly. Answer: 20/day: taxi, the leased car would sit idle 99.9% of the time. 2,000/s all day: the taxi meter never stops, so a lease (or a fleet) gets cheaper.</aside>
 </section>
 
 <!-- ============ LAMBDA ============ -->
 <section class="divider">
   <div class="num">02</div>
   <h1>Lambda</h1>
-  <p class="muted">An event comes in, a function runs, a result goes out.</p>
+  <p class="muted">A function that AWS runs for you, only when something happens.</p>
+  <div class="map">
+  <div class="r s1 on"><span>curl</span> → <span>API Gateway</span> → <span class="hl">λ api</span> → <span>DynamoDB</span> <span class="here">◀ you are here</span></div>
+  <div class="r s2"><span>Scheduler</span> → <span>λ checker</span> → <span>Event Bus</span> → <span>λ notifier</span> </div>
+  <div class="r s3"><span>Dockerfile</span> → <span>ECR</span> → <span>Fargate task</span> → <span>S3 report</span> </div>
+</div>
+  <aside class="notes">Zoom out: show the map. Lambda appears 3 times in our system; we start with the API one.</aside>
 </section>
 
 <section>
-  <div class="kicker">Lambda · triggers</div>
-  <h2>Three ways to invoke</h2>
-  <table>
-    <tr><th>Type</th><th>Examples</th><th>Who waits?</th><th>On failure</th></tr>
-    <tr><td>Synchronous</td><td>API Gateway, Function URL, ALB</td><td>The caller</td><td>Error goes back to the caller</td></tr>
-    <tr><td>Asynchronous</td><td>EventBridge, S3, SNS</td><td>Nobody</td><td>AWS retries ×2, then DLQ / destination</td></tr>
-    <tr><td>Polling</td><td>SQS, Kinesis, DynamoDB Streams</td><td>Nobody</td><td>Message returns to the queue</td></tr>
-  </table>
-  <aside class="notes">The trigger type decides your error handling. Sync = caller handles it. Async = you must plan for retries and duplicates.</aside>
-</section>
-
-<section>
-  <div class="question"><span class="tag">Question for the class</span>A user clicks <u>Pay</u>.<br>Sync or async trigger for the charge?<br><span class="muted" style="font-weight:500;font-size:.75em">What does each choice cost you?</span></div>
-  <aside class="notes">Let them argue 1-2 min. Sync: user sees the result, but the payment provider's latency is now your latency, and a timeout is ambiguous. Async: resilient, but the UI needs "processing" state and you must be idempotent.</aside>
+  <div class="kicker">Lambda · in plain words</div>
+  <h2>Something happens, a function runs</h2>
+  <div class="lanes">
+    <div class="fragment fade-up" data-fragment-index="1">
+      <div class="lane lane-sync">
+        <span class="badge sync fragment" data-fragment-index="4">SYNC · the caller waits</span>
+        <div class="track"></div>
+        <div class="node n1"><span class="i">👤</span>Browser</div>
+        <div class="node n2 apigw"><span class="i">🚪</span>API Gateway</div>
+        <div class="node n3 fn"><span class="i">λ</span>Lambda</div>
+        <span class="dot req">📩</span><span class="dot resp">✅</span>
+        <span class="status wait">⏳ waiting…</span>
+      </div>
+    </div>
+    <div class="fragment fade-up" data-fragment-index="2">
+      <div class="lane lane-async">
+        <span class="badge async fragment" data-fragment-index="4">ASYNC · drop it and move on</span>
+        <div class="track"></div>
+        <div class="node n1"><span class="i">📤</span>Your app</div>
+        <div class="node n2 queue"><span class="i">📬</span>Queue (SQS)</div>
+        <div class="node n3 fn"><span class="i">λ</span>Lambda</div>
+        <span class="dot msg">✉️</span><span class="dot pick">✉️</span>
+        <span class="status done">✓ sent, moving on</span>
+      </div>
+    </div>
+  </div>
+  <p class="statement fragment" data-fragment-index="3" style="margin-top:26px;font-size:.9em">Which one is <b style="color:var(--purple)">sync</b>? Which one is <b style="color:#c98a00">async</b>?</p>
+  <aside class="notes">You upload a function and choose what triggers it. Between triggers nothing runs, and you pay nothing. Click 1: a browser calls API Gateway, which runs Lambda, and the answer comes back. Point at "waiting…": the browser holds the line until Lambda answers. Click 2: your app drops a message in a queue and immediately moves on; Lambda picks it up a moment later. Click 3: ask the class which is which, let them answer. Click 4: reveal. Sync = a phone call, the caller waits and gets the error if it fails. Async = a text message: the sender doesn't wait, failures are retried, so the same message can arrive twice.</aside>
 </section>
 
 <section>
   <div class="kicker">Lambda · limits</div>
   <h2>The limits that shape architecture</h2>
   <div class="stats">
-    <div class="stat"><div class="v">15 min</div><div class="l">Max run time</div><div class="d">Longer? Split it, or move to a container</div></div>
-    <div class="stat"><div class="v">10 GB</div><div class="l">Max memory</div><div class="d">Memory also buys CPU, proportionally</div></div>
-    <div class="stat"><div class="v">6 MB</div><div class="l">Sync payload</div><div class="d">Big files go through S3, not the function</div></div>
-    <div class="stat"><div class="v">1000</div><div class="l">Account concurrency</div><div class="d">Shared by all functions. New accounts: sometimes 10</div></div>
+    <div class="stat"><div class="v">30 min</div><div class="l">Max run time</div><div class="d">Was 15 until Nov 2026. Longer? Split it, or use a container (stage 3)</div></div>
+    <div class="stat"><div class="v">10 GB</div><div class="l">Max memory</div><div class="d">More memory also buys more CPU</div></div>
+    <div class="stat"><div class="v">6 MB</div><div class="l">Request size</div><div class="d">Big files go through S3, not the function</div></div>
+    <div class="stat"><div class="v">$0</div><div class="l">When idle</div><div class="d">You pay per request and per millisecond it runs</div></div>
   </div>
-  <aside class="notes">Don't memorize. Each of these numbers forces a design decision. 15 min comes back in stage 3. The concurrency number comes back in 10 minutes.</aside>
+  <aside class="notes">Don't memorize. Each number forces a design decision. 30 minutes is the one that matters today: it comes back in stage 3. Mention it was 15 until November 2026: limits change, so check the docs, not a blog post from 2022. And the caller may give up much sooner: API Gateway waits only 29 seconds.</aside>
 </section>
 
 <section>
   <div class="kicker">Lambda · cold start</div>
   <h2>Cold vs warm</h2>
-  <div class="tl-label">Cold request</div>
-  <div class="timeline">
-    <div style="flex:3;background:#b9a6e0">create microVM + download code</div>
-    <div style="flex:3;background:var(--purple)">INIT: imports, clients, globals</div>
-    <div style="flex:1.2;background:var(--teal)">handler()</div>
+  <div class="fragment fade-in" data-fragment-index="1">
+    <div class="tl-label">First request (cold)</div>
+    <div class="cs-row">
+      <span class="req">📩</span>
+      <div class="timeline">
+        <div class="fragment grow" data-fragment-index="1" style="flex:3;background:#b9a6e0">🧊 AWS prepares a fresh mini-computer</div>
+        <div class="fragment grow" data-fragment-index="2" style="flex:3;background:var(--purple)">⚙️ your startup code: imports, connections</div>
+        <div class="fragment grow" data-fragment-index="3" style="flex:1.2;background:var(--teal)">handler()</div>
+      </div>
+      <span class="clock fragment fade-in" data-fragment-index="3" style="color:var(--red)">⏱ slow</span>
+    </div>
   </div>
-  <div class="tl-label" style="margin-top:20px">Warm request</div>
-  <div class="timeline" style="width:17%">
-    <div style="flex:1;background:var(--teal)">handler()</div>
+  <div class="fragment fade-in" data-fragment-index="4" style="margin-top:28px">
+    <div class="tl-label">Next requests (warm)<span class="tag-reuse">♻️ same mini-computer, reused</span></div>
+    <div class="cs-row">
+      <span class="req">📩</span>
+      <div class="timeline" style="flex:none;width:17%">
+        <div class="fragment grow" data-fragment-index="4" style="flex:1;background:var(--teal)">handler()</div>
+      </div>
+      <span class="clock fragment fade-in" data-fragment-index="4" style="color:var(--green)">⚡ fast</span>
+    </div>
   </div>
-  <div class="row small" style="margin-top:30px">
-    <div class="col"><b>Python:</b> usually 100ms – 1s</div>
-    <div class="col"><b>Hurts when:</b> user-facing API + sparse traffic</div>
-    <div class="col"><b>Fix:</b> lean init, Provisioned Concurrency, SnapStart</div>
-  </div>
-  <aside class="notes">INIT runs once per environment, then reused. That's why we create the boto3 client outside the handler. In stage 1 they'll see instance_age and invocation counts live.</aside>
+  <aside class="notes">Click by click. 1: the first request arrives and AWS has to prepare a fresh mini-computer. 2: then your startup code runs: imports, database connections. 3: only now does your handler run, so this request is slow. 4: the next request reuses the same mini-computer, so only the handler runs and it's fast. Analogy: starting a car on a cold morning; the first start is slow, after that it's ready to go. Facts to say: in Python a cold start is usually 0.1 to 1 second; it hurts when users wait and traffic is rare; fix it with small startup code, or pay to keep it warm. The setup runs once per environment, then is reused. That's why we create the database client outside the handler. In stage 1 they'll see the first slow call and the fast ones after it.</aside>
 </section>
 
-<section>
-  <div class="kicker">Lambda · concurrency</div>
-  <h2>The one formula worth remembering</h2>
-  <div class="formula">concurrency = requests/sec <span>×</span> duration (sec)</div>
-  <div class="row">
-    <div class="box col"><h3>100 rps × 0.2s</h3><p style="font-size:1.2em;color:var(--purple);font-weight:800">= 20 environments</p></div>
-    <div class="box col red"><h3>100 rps × 2s</h3><p style="font-size:1.2em;color:var(--red);font-weight:800">= 200 environments</p></div>
-  </div>
-  <p class="fragment" style="margin-top:30px">The <strong>slow</strong> function eats concurrency, not the popular one.<br><span class="muted small">Hit the ceiling → throttling. You'll see it in stage 1.</span></p>
-  <aside class="notes">Most important slide in the Lambda section. Ask: a function calls a slow 3rd-party API that goes from 200ms to 5s. What happens to your whole account? (25× more concurrency, other functions throttle.)</aside>
+<section class="stop">
+  <div class="stop-tag">✋ Stop. Your turn.</div>
+  <div class="question"><span class="tag">Answer in pairs · 1 min</span>Your function calls a slow external service and takes <b>45 minutes</b>.<br>Can it run on Lambda? What would you do?</div>
+  <aside class="notes">Then ask: what was unclear in this part? Don't move on until you've heard at least two questions. ~2 min. Actually wait. Count to 10 in silence before rescuing them. This sets up stage 3. Answer: No, 30-minute ceiling. Split it into small pieces, or run it as a container (Fargate). That is exactly stage 3.</aside>
 </section>
 
 <!-- ============ API GATEWAY ============ -->
 <section class="divider">
   <div class="num">03</div>
   <h1>API Gateway</h1>
-  <p class="muted">The front door: routing, auth and rate limits happen before your code.</p>
+  <p class="muted">The front door: it checks who you are and how much you're calling, before your code runs.</p>
+  <div class="map">
+  <div class="r s1 on"><span>curl</span> → <span class="hl">API Gateway</span> → <span>λ api</span> → <span>DynamoDB</span> <span class="here">◀ you are here</span></div>
+  <div class="r s2"><span>Scheduler</span> → <span>λ checker</span> → <span>Event Bus</span> → <span>λ notifier</span> </div>
+  <div class="r s3"><span>Dockerfile</span> → <span>ECR</span> → <span>Fargate task</span> → <span>S3 report</span> </div>
+</div>
 </section>
 
 <section>
   <div class="kicker">API Gateway · options</div>
-  <h2>Three front doors</h2>
-  <table>
-    <tr><th>Option</th><th>When</th><th>Per million requests</th></tr>
-    <tr><td>REST API</td><td>API keys, usage plans, WAF, transformations</td><td>~$3.50</td></tr>
-    <tr><td>HTTP API</td><td>Most new APIs. Built-in JWT auth</td><td>~$1.00</td></tr>
-    <tr><td>Function URL</td><td>One simple endpoint for one function, no gateway</td><td>Free (Lambda only)</td></tr>
-  </table>
-  <p class="small muted" style="margin-top:24px">We'll use REST in the workshop, for the API keys. That's a trade-off too.</p>
-  <aside class="notes">Same functionality, 3.5× price gap. Choose features, not names.</aside>
-</section>
-
-<section>
-  <div class="kicker">API Gateway · auth</div>
-  <p class="statement">An API key is <span style="color:var(--red)">not</span> authentication.</p>
-  <table style="margin-top:30px">
-    <tr><td>API key</td><td><b>Identifies</b> a client for quotas and rate limits. Leaked key = full access, no expiry</td></tr>
-    <tr><td>IAM (SigV4)</td><td>AWS service ↔ AWS service</td></tr>
-    <tr><td>JWT / Cognito</td><td>End users. Token checked at the gateway, before your code</td></tr>
-    <tr><td>Lambda authorizer</td><td>Custom logic, e.g. check against an external system</td></tr>
-  </table>
-  <aside class="notes">Common interview trap. API keys are for metering. Also mention: a 403 from the gateway means Lambda never ran, and you never paid for it.</aside>
+  <h2>Two front doors</h2>
+  <div class="doors">
+    <div class="door gw fragment fade-up"><div class="i">🚪</div><h3>API Gateway</h3><p>API keys, usage limits, a firewall, login checks</p><span class="price">~$1 – $3.50 per million requests</span></div>
+    <div class="door url fragment fade-up"><div class="i">🔗</div><h3>Lambda Function URL</h3><p>One HTTPS address straight to one function</p><span class="price">Free · you pay only for Lambda</span></div>
+  </div>
+  <p class="statement fragment fade-up" style="margin-top:50px;font-size:1.15em;text-align:center">🤔 When would you use each one?</p>
+  <aside class="notes">API Gateway is the building's reception desk: it checks your badge and sends you to the right floor, so bad visitors never reach (or cost) your function. It comes in two flavors: REST API (~$3.50 per million; API keys, usage plans, firewall, request rewriting) and HTTP API (~$1 per million; most new APIs, built-in login tokens). Choose by features, not by name. We use REST in the workshop for the API keys. A Function URL skips the gateway entirely: free, but nothing guards the door except your own code. Last click: ask "when would you use each one?" and let them answer. Expected: API Gateway for a public API with many routes, customers, API keys, rate limits, a firewall or login checks (our Uptime Monitor). Function URL for one simple endpoint: a webhook from GitHub or Stripe, an internal tool, a quick prototype, where the function checks the caller itself.</aside>
 </section>
 
 <!-- ============ EVENTBRIDGE ============ -->
@@ -277,28 +579,46 @@
   <div class="num">04</div>
   <h1>EventBridge</h1>
   <p class="muted">Code that runs when no user clicks anything.</p>
+  <div class="map">
+  <div class="r s1"><span>curl</span> → <span>API Gateway</span> → <span>λ api</span> → <span>DynamoDB</span> </div>
+  <div class="r s2 on"><span class="hl">Scheduler</span> → <span>λ checker</span> → <span class="hl">Event Bus</span> → <span>λ notifier</span> <span class="here">◀ you are here</span></div>
+  <div class="r s3"><span>Dockerfile</span> → <span>ECR</span> → <span>Fargate task</span> → <span>S3 report</span> </div>
+</div>
+  <aside class="notes">Zoom out: we move from the purple row (a user asks) to the amber row (nobody asks).</aside>
 </section>
 
 <section>
   <div class="kicker">EventBridge · two faces</div>
-  <div class="row" style="margin-top:10px">
-    <div class="box col amber">
-      <h3>⏰ Scheduler · by time</h3>
-      <p style="font-size:.6em"><code>rate(5 minutes)</code> · <code>cron(0 8 * * ? *)</code> with a time zone</p>
-      <p style="margin-top:12px;font-size:.6em">Replaces the cron job that lived on a server and died with it.</p>
+  <h2>By time, or by event</h2>
+  <div class="lanes">
+    <div class="fragment fade-up">
+      <div class="lane lane-time">
+        <span class="badge time">⏰ SCHEDULER · by time</span>
+        <div class="track" style="right:50%"></div>
+        <span class="code">rate(5 minutes)</span>
+        <div class="node n1 clock-node"><span class="i">⏰</span><br>Scheduler</div>
+        <div class="node n2 fn fn-time"><span class="i">λ</span>checker</div>
+        <span class="dot tick">🔔</span>
+      </div>
     </div>
-    <div class="box col purple">
-      <h3>📣 Event Bus · by event</h3>
-      <p style="font-size:.6em">A component publishes a fact. Rules match patterns and route to targets.</p>
-      <p style="margin-top:12px;font-size:.6em"><b style="color:var(--ink)">The publisher doesn't know who's listening.</b></p>
+    <div class="fragment fade-up">
+      <div class="lane lane-event">
+        <span class="badge event">📣 EVENT BUS · by event</span>
+        <div class="track"></div>
+        <span class="evname">🔴 SiteDown</span>
+        <div class="node n1 fn"><span class="i">λ</span>checker</div>
+        <div class="node n2 bus-node"><span class="i">📣</span><br>Event bus</div>
+        <div class="node n3 fn"><span class="i">λ</span>notifier</div>
+        <span class="dot ev1">🔴</span><span class="dot ev2">🔴</span>
+      </div>
     </div>
   </div>
-  <aside class="notes">Same service name, two very different ideas. Time-based trigger vs decoupling between components.</aside>
+  <aside class="notes">Same service name, two very different ideas. Click 1, the Scheduler: an alarm clock for your code. Every 5 minutes it rings and runs the checker. Replaces the cron job that lived on a server, and died with it. Syntax: rate(5 minutes) or cron(0 8 * * ? *). Click 2, the Event Bus: the checker announces a fact, "a site went down". It doesn't know who's listening; a rule decides who gets it, here the notifier. A radio station: it broadcasts and doesn't know who's tuned in.</aside>
 </section>
 
 <section>
-  <div class="kicker">EventBridge · fan-out</div>
-  <h2>One fact, many consumers</h2>
+  <div class="kicker">EventBridge · one fact, many listeners</div>
+  <h2>One announcement, many consumers</h2>
   <div class="flow" style="justify-content:center;margin-top:20px">
     <div class="node a">λ checker</div>
     <div class="edge">→<br><span class="mono">SiteDown</span></div>
@@ -309,46 +629,42 @@
       <div class="flow fragment"><div class="edge">→ rule</div><div class="node">archive / analytics</div></div>
     </div>
   </div>
-  <div class="question fragment" style="margin-top:36px;font-size:.8em"><span class="tag">Question</span>Why not just call the notifier directly from the checker? What do you gain, what do you lose?</div>
-  <aside class="notes">Gain: add consumers with zero changes to the checker. Lose: harder to trace, no ordering, at-least-once delivery means duplicates.</aside>
+  <p class="small fragment" style="margin-top:30px">Adding a new listener needs <strong>zero changes</strong> to the checker.</p>
+  <aside class="notes">Show the fragments one by one. The checker never changed.</aside>
+</section>
+
+<section class="stop">
+  <div class="stop-tag">✋ Stop. Your turn.</div>
+  <div class="question"><span class="tag">Answer in pairs · 1 min</span>Why not just have the checker call the notifier directly?<br><span class="muted" style="font-weight:500;font-size:.75em">What do you gain with the bus, and what do you lose?</span></div>
+  <aside class="notes">Then ask: what was unclear in this part? Don't move on until you've heard at least two questions. ~2 min. Actually wait. Count to 10 in silence before rescuing them. Write gains and losses in two columns on the board. Answer: Gain: add listeners without touching the checker; the checker does not break if the notifier is down. Lose: harder to follow the flow, no guaranteed order, an event can arrive twice.</aside>
 </section>
 
 <!-- ============ CONTAINERS ============ -->
 <section class="divider">
   <div class="num">05</div>
   <h1>Containers</h1>
-  <p class="muted">Image · Dockerfile · Registry</p>
-</section>
-
-<section>
-  <div class="kicker">Containers · image</div>
-  <div class="row">
-    <div class="col" style="flex:1.1">
-      <h2>An image is<br>a stack of layers</h2>
-      <p class="small">Each Dockerfile instruction adds a read-only layer.<br>Layers are cached and shared.</p>
-      <p class="small"><strong>Put what changes least at the bottom.</strong></p>
-    </div>
-    <div class="col layers">
-      <div class="layer" style="background:#e9e6f2"><span>FROM python:3.12-slim</span><span>~50MB</span></div>
-      <div class="layer" style="background:#ede7f6"><span>RUN useradd app</span><span>rarely</span></div>
-      <div class="layer" style="background:#e0f2f1"><span>COPY requirements.txt</span><span>sometimes</span></div>
-      <div class="layer" style="background:#e0f2f1"><span>RUN pip install</span><span>sometimes</span></div>
-      <div class="layer" style="background:#fff6dc"><span>COPY report.py</span><span>every commit</span></div>
-    </div>
-  </div>
-  <aside class="notes">Read bottom to top. If code were copied before pip install, every code change would reinstall all dependencies. They'll see the cache hit live in stage 3.</aside>
+  <p class="muted">Package your code with everything it needs, so it runs the same everywhere.</p>
+  <div class="map">
+  <div class="r s1"><span>curl</span> → <span>API Gateway</span> → <span>λ api</span> → <span>DynamoDB</span> </div>
+  <div class="r s2"><span>Scheduler</span> → <span>λ checker</span> → <span>Event Bus</span> → <span>λ notifier</span> </div>
+  <div class="r s3 on"><span class="hl">Dockerfile</span> → <span class="hl">ECR</span> → <span>Fargate task</span> → <span>S3 report</span> <span class="here">◀ you are here</span></div>
+</div>
+  <aside class="notes">Zoom out: the teal row. Why we need it: the report takes 40 minutes, Lambda stops at 30.</aside>
 </section>
 
 <section>
   <div class="kicker">Containers · vocabulary</div>
-  <table>
-    <tr><td>Image</td><td>Frozen filesystem: base OS, runtime, dependencies, code</td></tr>
-    <tr><td>Dockerfile</td><td>The recipe for building the image</td></tr>
-    <tr><td>Container</td><td>A running image. An isolated process</td></tr>
-    <tr><td>Registry (ECR)</td><td>Where images live. GitHub, for images</td></tr>
-    <tr><td>Tag vs digest</td><td><code>v1</code> is a name you can move. <code>sha256:…</code> is content that never changes</td></tr>
-  </table>
-  <aside class="notes">Tag vs digest is a production point: immutable tags or deploy by digest, otherwise "v1" can silently change.</aside>
+  <h2>Four words, one kitchen</h2>
+  <div class="kitchen">
+    <div class="step s-file fragment fade-up"><span class="i">📜</span><h3>Dockerfile</h3><p>the recipe</p></div>
+    <div class="arrow fragment"><code>docker build</code><div class="line"></div></div>
+    <div class="step s-img fragment fade-up"><span class="i">🍱</span><h3>Image</h3><p>a frozen ready meal</p></div>
+    <div class="arrow fragment"><code>docker push</code><div class="line"></div></div>
+    <div class="step s-reg fragment fade-up"><span class="i">🧊</span><h3>Registry (ECR)</h3><p>the supermarket freezer</p></div>
+    <div class="arrow fragment"><code>pull + run</code><div class="line"></div></div>
+    <div class="step s-run fragment fade-up"><span class="i">🔥</span><h3>Container</h3><p>the meal heating up</p></div>
+  </div>
+  <aside class="notes">One click per step, left to right. Dockerfile = the recipe: start from Python, install these libraries, add my code. docker build turns it into an Image = a frozen ready meal: code + libraries + runtime, sealed. docker push puts it in the Registry (ECR) = the supermarket freezer where images are stored; GitHub, but for images. Fargate pulls it and runs it: a Container = the meal heating up, a running copy of the image. You can heat many copies of the same meal at once.</aside>
 </section>
 
 <section>
@@ -362,38 +678,59 @@
       <div class="node">Kubernetes (EKS)</div><div class="node p">Lambda<small>container image ≤ 10GB</small></div>
     </div>
   </div>
-  <p class="statement" style="font-size:1em;margin-top:40px;text-align:center">The image is the unit of packaging.<br><span class="muted">Where it runs is a separate decision.</span></p>
-  <aside class="notes">This decouples packaging from compute choice. Config comes from env vars, so the image is identical everywhere.</aside>
+  <p class="statement" style="font-size:1em;margin-top:40px;text-align:center">The image is the package.<br><span class="muted">Where it runs is a separate decision.</span></p>
+  <aside class="notes">Settings come from environment variables, so the image is identical everywhere.</aside>
 </section>
 
 <!-- ============ ECS / FARGATE ============ -->
 <section class="divider">
   <div class="num">06</div>
   <h1>ECS &amp; Fargate</h1>
-  <p class="muted">Run a container without managing a server.</p>
+  <p class="muted">Run a container on AWS without managing a server.</p>
+  <div class="map">
+  <div class="r s1"><span>curl</span> → <span>API Gateway</span> → <span>λ api</span> → <span>DynamoDB</span> </div>
+  <div class="r s2"><span>Scheduler</span> → <span>λ checker</span> → <span>Event Bus</span> → <span>λ notifier</span> </div>
+  <div class="r s3 on"><span>Dockerfile</span> → <span>ECR</span> → <span class="hl">Fargate task</span> → <span>S3 report</span> <span class="here">◀ you are here</span></div>
+</div>
 </section>
 
 <section>
-  <div class="kicker">ECS · vocabulary</div>
-  <table>
-    <tr><td>Cluster</td><td>A logical boundary. On Fargate it's almost empty: no servers in it</td></tr>
-    <tr><td>Task definition</td><td>The contract: image, CPU, memory, env vars, IAM roles, logs</td></tr>
-    <tr><td>Task</td><td>One run of a task definition. Ends when the process exits</td></tr>
-    <tr><td>Service</td><td>"Keep N tasks alive at all times". Web servers, workers</td></tr>
-    <tr><td>Launch type</td><td><b>Fargate</b>: AWS runs the servers. <b>EC2</b>: you do, and pay less at steady load</td></tr>
-  </table>
-  <aside class="notes">Task = batch job (our report). Service = long-running (web). That distinction is decision 3.2 in the workshop.</aside>
-</section>
-
-<section>
-  <div class="kicker">Fargate · what changes vs Lambda</div>
-  <div class="stats">
-    <div class="stat"><div class="v">∞</div><div class="l">Run time</div><div class="d">No 15-minute ceiling</div></div>
-    <div class="stat"><div class="v">16 / 120</div><div class="l">vCPU / GB</div><div class="d">Much bigger than Lambda</div></div>
-    <div class="stat"><div class="v">30–60s</div><div class="l">Startup</div><div class="d">Pull image + start. Not milliseconds</div></div>
-    <div class="stat"><div class="v">$0</div><div class="l">Free tier</div><div class="d">None. Billed per second for what you allocate</div></div>
+  <div class="kicker">ECS &amp; Fargate · in plain words</div>
+  <h2>You hand over the order, AWS cooks it</h2>
+  <div class="kitchen">
+    <div class="step fragment fade-up" style="border-color:#b9a6e0"><span class="i">📋</span><h3>The order</h3><p>which image, how much CPU and memory</p></div>
+    <div class="arrow fragment"><code>give it to</code><div class="line"></div></div>
+    <div class="step fragment fade-up" style="border-color:var(--purple)"><span class="i">🧑‍🍳</span><h3>ECS</h3><p>the manager: runs containers for you</p></div>
+    <div class="arrow fragment"><code>finds a machine</code><div class="line"></div></div>
+    <div class="step fragment fade-up" style="border-color:var(--teal)"><span class="i">☁️</span><h3>Fargate</h3><p>AWS's machine. You never see it</p></div>
+    <div class="arrow fragment"><code>runs</code><div class="line"></div></div>
+    <div class="step s-run fragment fade-up"><span class="i">🔥</span><h3>Your container</h3><p>runs, finishes, and it's gone</p></div>
   </div>
-  <aside class="notes">Everything you gain (time, size) you pay for in startup and cost. That's the trade-off they'll feel in stage 3.</aside>
+  <p class="statement fragment fade-up" style="margin-top:46px;text-align:center;font-size:.95em">💸 You pay per second, only while it runs</p>
+  <aside class="notes">Same kitchen as the last section. One click per step. The order is what ECS calls a "task definition": which image, how much CPU and memory, settings, permissions, where logs go. ECS is the manager that runs containers for you. Fargate means AWS supplies the machine and you never see it (the alternative, ECS on EC2, means you run the machines). One run of the order is a "task": it ends when the program exits, like our report. If you need something always on, like a website, ECS keeps N copies running: that's a "service". A "cluster" is just a named group for your containers. Only say these words if someone asks; the students will see them in stage 3.</aside>
+</section>
+
+<section>
+  <div class="kicker">Fargate vs Lambda</div>
+  <h2>A job that takes 40 minutes</h2>
+  <div class="race">
+    <div class="fragment fade-in">
+      <div class="rl rl-lambda">
+        <div class="who" style="color:#1b5e20">λ Lambda</div>
+        <div class="track"><div class="bar" style="background:var(--green)"></div><div class="wall"></div><div class="wall-label">30-minute limit</div></div>
+        <div class="end" style="color:var(--red)">❌ stopped</div>
+      </div>
+    </div>
+    <div class="fragment fade-in">
+      <div class="rl rl-fargate">
+        <div class="who" style="color:var(--teal)">☁️ Fargate</div>
+        <div class="track"><div class="boot"></div><div class="bar" style="background:var(--teal)"></div></div>
+        <div class="end" style="color:var(--teal)">✅ done</div>
+      </div>
+    </div>
+  </div>
+  <div class="race-axis"><div></div><div class="ticks"><span style="left:0">0</span><span style="left:22.5%">10 min</span><span style="left:45%">20 min</span><span style="left:67.5%">30 min</span><span style="left:90%">40 min</span></div><div></div></div>
+  <aside class="notes">Click 1: Lambda starts instantly, but AWS stops it at 30 minutes, so the job never finishes. Click 2: Fargate first spends 30-60 seconds downloading the image and starting (the striped part), then it runs as long as it needs. Trade-offs to say: Fargate has no run-time limit and much bigger machines (up to 16 vCPU / 120 GB), but it starts in tens of seconds, not milliseconds, and has no free tier; it's billed per second, and our 1-minute run costs a fraction of a cent.</aside>
 </section>
 
 <!-- ============ CLOSE ============ -->
@@ -403,24 +740,49 @@
   <div class="row" style="flex-wrap:wrap">
     <div class="box col purple fragment" style="min-width:40%"><h3>1 · What triggers it?</h3><p>A user, a clock, or an event?</p></div>
     <div class="box col purple fragment" style="min-width:40%"><h3>2 · How long does it run?</h3><p>Milliseconds, minutes, or forever?</p></div>
-    <div class="box col purple fragment" style="min-width:40%"><h3>3 · What does traffic look like?</h3><p>Spiky, sparse, or steady and high?</p></div>
+    <div class="box col purple fragment" style="min-width:40%"><h3>3 · What does traffic look like?</h3><p>Spiky, rare, or steady and high?</p></div>
     <div class="box col purple fragment" style="min-width:40%"><h3>4 · Who pays for idle time?</h3><p>You, or AWS?</p></div>
   </div>
-  <aside class="notes">These four questions drive every purple decision box in the workshop. We'll answer them again in stage 4 with the decision table.</aside>
+  <aside class="notes">Zoom out one last time. These four questions drive every purple decision box in the workshop. We answer them again in stage 4.</aside>
+</section>
+
+<section>
+  <div class="kicker">Before we build · a reminder</div>
+  <h2>Nobody gets left behind</h2>
+  <div class="row" style="margin-top:20px">
+    <div class="box col green"><h3>✅ After every step</h3><p>There's a checkpoint showing what you should see. Matches? Show a green card / thumbs up.</p></div>
+    <div class="box col red"><h3>✋ Doesn't match?</h3><p>Raise your hand right away. We fix it together before anyone moves on.</p></div>
+    <div class="box col amber"><h3>🚫 Don't click around</h3><p>Use the console only to <b>look</b>. Creating things there can cost money and won't be cleaned up.</p></div>
+  </div>
+  <p class="small" style="margin-top:30px">Leaving early? Run <code>scripts/cleanup.sh</code> before you go. At the end, we run it together and check that the account is empty.</p>
+  <aside class="notes">Say it explicitly: the goal is that everyone finishes, not that we finish fast. Look around the room at every checkpoint before continuing.</aside>
 </section>
 
 <section class="divider">
   <div class="kicker">Let's build</div>
   <h1>Open your Codespace</h1>
   <p class="mono" style="font-size:.7em;background:#1d1530;color:#fff;border-radius:12px;padding:18px 24px;display:inline-block">scripts/check-env.sh</p>
-  <p class="muted small" style="margin-top:20px">having-fun-serverless.github.io/serverless-containers-workshop</p>
-  <aside class="notes">Everyone runs check-env. Anyone with a red ✘ pairs up with a neighbor. Then stage 1.</aside>
+  <div id="site-qr" style="width:260px;height:260px;margin:24px auto 0;background:#fff;border-radius:16px;padding:14px;box-sizing:border-box"></div>
+  <p class="muted small" style="margin-top:14px">having-fun-serverless.github.io/serverless-containers-workshop</p>
+  <aside class="notes">Everyone runs check-env. First checkpoint: only green ticks. Anyone with a red ✘ raises a hand now, not in 20 minutes.</aside>
 </section>
 
 </div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/reveal.js@5.2.1/dist/reveal.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/reveal.js@5.2.1/plugin/notes/notes.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script>
+  (function () {
+    var el = document.getElementById('site-qr');
+    if (!el || typeof qrcode === 'undefined') return;
+    var qr = qrcode(0, 'M');
+    qr.addData('https://having-fun-serverless.github.io/serverless-containers-workshop/');
+    qr.make();
+    el.innerHTML = qr.createSvgTag({ cellSize: 6, margin: 0, scalable: true });
+    var svg = el.querySelector('svg'); svg.style.width = '100%'; svg.style.height = '100%';
+  })();
+</script>
 <script>
   Reveal.initialize({
     hash: true, slideNumber: 'c/t', controls: true, progress: true, center: false,

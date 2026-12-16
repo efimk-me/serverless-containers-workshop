@@ -15,6 +15,4 @@ if ID=$(aws sts get-caller-identity --query Arn --output text 2>/dev/null); then
 else
   bad "not logged in to AWS (see the pre-work page: aws login --remote)"
 fi
-LIMIT=$(aws lambda get-account-settings --query AccountLimit.ConcurrentExecutions --output text 2>/dev/null)
-[ -n "$LIMIT" ] && ok "Lambda concurrency limit in this account: $LIMIT  (remember this number!)"
 [ "$FAILED" = 0 ] && echo -e "\nAll good — see you in class 🚀" || { echo -e "\nFix the ✘ items above."; exit 1; }

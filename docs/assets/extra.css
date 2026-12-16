@@ -12,3 +12,17 @@
 .time-badge { background:#7e57c2; color:#fff; border-radius:1em; padding:.1em .7em; font-size:.75em; }
 .md-typeset .adr table thead { display: none; }
 .md-typeset .adr table td:first-child { white-space: nowrap; width: 1%; }
+/* STOP · your turn (end of every theory section) */
+.md-typeset .admonition.stop, .md-typeset details.stop { border-color: #d6455d; }
+.md-typeset .stop > .admonition-title, .md-typeset .stop > summary { background-color: rgba(214,69,93,.1); }
+.md-typeset .stop > .admonition-title::before, .md-typeset .stop > summary::before {
+  background-color: #d6455d;
+  -webkit-mask-image: var(--md-admonition-icon--question); mask-image: var(--md-admonition-icon--question);
+}
+/* ✅ Checkpoint (after every hands-on step) */
+.md-typeset .admonition.checkpoint, .md-typeset details.checkpoint { border-color: #2e9d5b; }
+.md-typeset .checkpoint > .admonition-title, .md-typeset .checkpoint > summary { background-color: rgba(46,157,91,.1); }
+.md-typeset .checkpoint > .admonition-title::before, .md-typeset .checkpoint > summary::before {
+  background-color: #2e9d5b;
+  -webkit-mask-image: var(--md-admonition-icon--success); mask-image: var(--md-admonition-icon--success);
+}

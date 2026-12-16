@@ -1,14 +1,30 @@
-# Stage 1: API + Lambda <span class="time-badge">30 min</span>
+# Stage 1: API + Lambda <span class="time-badge">25 min</span>
 
-**The question:** how do you expose logic to the world, who's allowed to call it, and what happens when many callers arrive at once?
+!!! abstract "🗺️ Zoom out: where we are"
+    - **▶ Stage 1 · a user asks for something:** curl → API Gateway → λ api → DynamoDB
+    - Stage 2 · nothing asks, it runs on its own: Scheduler → λ checker → Event Bus → λ notifier
+    - Stage 3 · a long job: Dockerfile → ECR → Fargate → S3 report
+
+**The question:** how do you put logic on the internet, who's allowed to call it, and what happens when someone calls it too much?
 
 ```mermaid
 flowchart LR
-    U([curl]) -->|"/health, /slow (public)"| APIGW[API Gateway<br/>REST API]
+    U([curl]) -->|"/health (public)"| APIGW[API Gateway<br/>REST API]
     U -->|"/sites + x-api-key"| APIGW
-    APIGW --> L[λ api<br/>one function, 4 routes]
+    APIGW --> L[λ api<br/>one function, 3 routes]
     L --> D[(DynamoDB<br/>sites)]
 ```
+
+!!! danger "Leaving early, or giving up on a stage?"
+    Run `scripts/cleanup.sh` before you close the Codespace. It removes everything from every stage, and is safe to run at any point.
+
+## How this works
+
+After every step there's a green **Checkpoint** box showing what you should see.
+
+- **It matches?** Thumbs up, and wait for the rest of the room.
+- **It doesn't?** Raise your hand **now**. Don't run the next command: most steps depend on the one before.
+- **The AWS console is for looking only.** Don't create anything there. It isn't in the template, so cleanup won't delete it, and it may cost money.
 
 ## Decisions in this stage
 
@@ -16,46 +32,46 @@ flowchart LR
 
     | | |
     |---|---|
-    | **We chose** | API Gateway REST API, with an API key and a usage plan |
-    | **Alternatives** | HTTP API with JWT (Cognito) · Lambda Function URL |
+    | **We chose** | API Gateway REST API, with an API key and a usage plan (a set of usage limits) |
+    | **Alternatives** | HTTP API with login tokens (JWT, from Cognito) · Lambda Function URL |
     | **Why** | API key + usage plan is the simplest way to show "who's calling me, and how much". No user system needed |
-    | **The cost** | REST is ~3.5× the price of HTTP API. **An API key is not authentication**: it identifies a client for quotas. A leaked key is a leaked password with no expiry |
-    | **When we'd choose differently** | End users → HTTP API + JWT. Internal service-to-service on AWS → IAM auth. One simple webhook endpoint → Function URL |
+    | **The cost** | REST is ~3.5× the price of HTTP API. **An API key is not a login**: it says which client is calling, for usage limits. A leaked key is a leaked password that never expires |
+    | **When we'd choose differently** | End users → HTTP API + JWT. One AWS service calling another → IAM. One simple webhook → Function URL |
 
 !!! adr "Decision 1.2: One function for all routes"
 
     | | |
     |---|---|
-    | **We chose** | One Lambda (`api`) that routes between 4 routes itself |
+    | **We chose** | One Lambda (`api`) that decides itself which of its 3 routes to run |
     | **Alternatives** | A separate function per route |
     | **Why** | Fewer cold starts (one warm environment serves every route), fewer resources to manage, one deploy |
-    | **The cost** | Shared permissions: even `/health` gets write access to the table. All routes share memory, timeout and concurrency. One slow route can starve the rest |
+    | **The cost** | Shared permissions: even `/health` can write to the table. All routes share the same memory and timeout settings. One heavy route can slow the rest |
     | **When we'd choose differently** | Routes with very different needs (one needs 3GB and 60 seconds), different teams, or strict security requirements |
 
 !!! adr "Decision 1.3: DynamoDB"
 
     | | |
     |---|---|
-    | **We chose** | DynamoDB with small provisioned capacity (2/2) |
+    | **We chose** | DynamoDB with small fixed capacity (2 reads/2 writes per second) |
     | **Alternatives** | RDS (Postgres) · DynamoDB on-demand |
-    | **Why** | No connections to manage (Lambda + RDS = a connection-pool problem), scales with Lambda, 25 units free forever |
-    | **The cost** | No JOINs and no flexible queries. Access patterns must be designed up front. The `scan` we use won't hold up at a million sites |
+    | **Why** | No database connections to manage (Lambda + RDS = too many connections), grows with Lambda, 25 units free forever |
+    | **The cost** | No JOINs and no flexible queries. You decide up front how you'll look data up. The `scan` (read the whole table) we use won't hold up at a million sites |
     | **When we'd choose differently** | Relational data and ad-hoc reports → RDS / Aurora. Unpredictable traffic → on-demand |
 
 !!! adr "Decision 1.4: arm64 and 256MB"
 
     | | |
     |---|---|
-    | **We chose** | Graviton (arm64), 256MB |
-    | **Why** | arm64 is ~20% cheaper per GB-second. In Lambda, memory also buys CPU, so 256MB shortens init compared to 128MB |
-    | **The cost** | Dependencies with native code need an arm64 build |
+    | **We chose** | Graviton (AWS's own ARM processors), 256MB |
+    | **Why** | arm64 is ~20% cheaper. In Lambda, memory also buys CPU, so 256MB starts up faster than 128MB |
+    | **The cost** | Libraries with compiled code need an arm64 build |
 
 ## 1. Read the template (2 min)
 
 Open [`templates/01-api.yaml`](https://github.com/having-fun-serverless/serverless-containers-workshop/blob/main/templates/01-api.yaml).
 Don't read the function code. Read the **wiring**: who triggers whom, and what each piece is allowed to do.
 
-- Where is it defined that the key is required? Where is it defined that it's **not** required?
+- Where does it say the key is required? Where does it say it's **not** required?
 - Why is there a `DynamoDBCrudPolicy` on one table, and not access to all of DynamoDB?
 
 ## 2. Deploy
@@ -65,20 +81,36 @@ sam build -t templates/01-api.yaml
 sam deploy
 ```
 
-When SAM shows the **changeset**, stop and count.
+When SAM shows the **changeset** (the list of what it's about to create), stop and count.
 
 !!! question "How many resources did we write, and how many get created?"
-    We wrote 3 resources. The changeset has more than 15.
-    SAM created roles, permissions, a stage, a deployment, a usage plan and an API key for us.
-    That's the power of high-level IaC, and also its danger: **what you can't see is hard to debug**.
+    We wrote 3 resources. The changeset has more than 10.
+    SAM created a role, permissions, a stage, a deployment, a usage plan and an API key for us.
+    That's the power of templates, and also their danger: **what you can't see is hard to debug**.
 
-Confirm with `y`. While it runs (~2 minutes), open **CloudFormation → Stacks → uptime-monitor → Events** in the console.
+Confirm with `y`. While it runs (~2 minutes), open **CloudFormation → Stacks → uptime-monitor → Events** in the console (look, don't click).
+
+!!! checkpoint "Checkpoint: the deploy finished"
+    The last lines say `Successfully created/updated stack - uptime-monitor in eu-central-1`.
+
+    **Doesn't match?**
+
+    - `Unable to locate credentials` or `ExpiredToken`: run `aws login --remote` again, then `sam deploy`.
+    - `ROLLBACK_COMPLETE`: raise your hand. Run `sam delete --no-prompts`, then deploy again.
+    - The region isn't `eu-central-1`: raise your hand. Every command in the guide expects that region.
 
 ## 3. Try the API
 
 ```bash
 source scripts/env.sh
 ```
+
+!!! checkpoint "Checkpoint: the variables are loaded"
+    You see 5 lines. `API_URL` and `API_KEY` have values. `REPORTS_BUCKET` says `(not deployed yet)`: that's stage 3, it's fine.
+
+    **Doesn't match?** `API_URL` is empty → the deploy didn't finish. Go back to the previous checkpoint.
+
+    Every time you open a **new terminal**, run `source scripts/env.sh` again.
 
 ```bash
 curl -s $API_URL/health
@@ -90,7 +122,7 @@ curl -s $API_URL/sites
 ```
 
 !!! question "What did you get, and who returned it?"
-    `403 Forbidden`. The Lambda **didn't run at all**. API Gateway rejected the request before it reached the code, so we didn't pay for Lambda either.
+    `{"message":"Forbidden"}`. The Lambda **didn't run at all**. API Gateway rejected the request before it reached the code, so we didn't pay for Lambda either.
 
 ```bash
 # with a key: add a live site and a dead one
@@ -99,80 +131,55 @@ curl -s -X POST $API_URL/sites -H "x-api-key: $API_KEY" -d '{"url": "https://thi
 curl -s $API_URL/sites -H "x-api-key: $API_KEY"
 ```
 
+!!! checkpoint "Checkpoint: two sites in the table"
+    - `/health` → `{"ok": true, "instance_age_seconds": ..., "invocations_on_this_instance": 1}`
+    - `/sites` without a key → `{"message":"Forbidden"}`
+    - The last command lists **2 sites**, both with `"status": "UNKNOWN"` (nobody has checked them yet: that's stage 2).
+
+    **Doesn't match?** `Forbidden` even with the key → `API_KEY` is empty, run `source scripts/env.sh`. Right after a deploy the key can take ~30 seconds to start working: wait and try again.
+
 ## 4. See a cold start
 
 ```bash
 scripts/cold-start.sh
 ```
 
-Look at `instance_age_seconds` and `invocations_on_this_instance`, and at the time of the first call versus the others.
+Look at the time of the first call versus the others, and at `instance_age_seconds` and `invocations_on_this_instance`.
 
-Now let's force new environments. A configuration change throws away all warm environments:
+!!! checkpoint "Checkpoint: same instance, getting warmer"
+    `instance_age_seconds` keeps growing and `invocations_on_this_instance` counts up: every call was served by **the same** warm environment.
+    If your first call in a while is noticeably slower, that's a cold start: AWS prepared a fresh environment and ran the startup code (imports, the database client) once.
 
-```bash
-aws lambda update-function-configuration --function-name $API_FN --memory-size 512 > /dev/null
-aws lambda wait function-updated --function-name $API_FN
-scripts/cold-start.sh
-```
+!!! warning "Don't change things by hand"
+    If you changed the function's settings in the console now, the template would still say the old value, and the next deploy would set it back.
+    **The template is the source of truth**, not the console and not the CLI. Changes made by hand are called *drift*.
 
-And what Lambda itself reports:
+## 5. Too many calls: the gateway says 429
 
-```bash
-sam logs --stack-name uptime-monitor -n ApiFunction --start-time '5min ago' | grep "Init Duration"
-```
-
-!!! warning "Notice: we just created drift"
-    We changed memory by hand. The template still says 256.
-    The next deploy will set it back to 256. **The template is the source of truth**, not the console and not the CLI.
-
-## 5. Concurrency and throttling
-
-Remember the number from `check-env.sh`?
+The usage plan on our key allows **5 requests per second, with bursts of up to 10**.
+Let's send 40 at once and see who stops us:
 
 ```bash
-aws lambda get-account-settings --query AccountLimit
+for i in $(seq 40); do curl -s -o /dev/null -w "%{http_code}\n" $API_URL/sites -H "x-api-key: $API_KEY" & done | sort | uniq -c
 ```
 
-`/slow` sleeps for 2 seconds. By the formula from the theory part, each call holds a whole environment for 2 seconds.
+!!! checkpoint "Checkpoint: some 200s, many 429s"
+    Something like `12 200` and `28 429`. The exact numbers change from run to run.
 
-```bash
-python scripts/load.py 5
-python scripts/load.py 50
-```
+    **Doesn't match?** Only `200`s → run it once more, right away. Only `403`s → `API_KEY` is empty, run `source scripts/env.sh`.
 
-=== "My account is limited to 10"
-
-    With 50 concurrent calls you'll see `500` codes next to the `200`s. Those are requests that were dropped because you hit the ceiling of **the whole account**.
-    In production, that ceiling is shared by every function. One busy function can take down all the others.
-
-=== "My limit is in the hundreds (or 1000)"
-
-    Everything will pass. Let's simulate a small account with **reserved concurrency** on the function:
-
-    ```bash
-    aws lambda put-function-concurrency --function-name $API_FN --reserved-concurrent-executions 3
-    python scripts/load.py 20
-    aws lambda delete-function-concurrency --function-name $API_FN
-    ```
-
-    Expect something like `{500: 17, 200: 3}`: three requests ran, the rest were throttled.
-
-    Reserved concurrency is both a **guarantee** (the function always has capacity) and a **brake** (it can't starve the others, or the DB behind it).
-
-!!! note "Why 500 and not 429?"
-    Lambda answers a throttle with 429, but API Gateway (REST) turns any Lambda error into `500 Internal server error` for the client. The client can't tell "you're sending too much" from "the code crashed". That's one more reason to rate limit **at the gateway** (our usage plan), where a real `429` is returned before Lambda runs. See it yourself (the usage plan allows 5/s, burst 10):
-
-    ```bash
-    for i in $(seq 40); do curl -s -o /dev/null -w "%{http_code}\n" $API_URL/sites -H "x-api-key: $API_KEY" & done | sort | uniq -c
-    ```
-
-In the console: **Lambda → api function → Monitor → Concurrent executions / Throttles**.
+!!! note "What just happened"
+    `429 Too Many Requests` came from **API Gateway**, before Lambda ran. The extra calls cost nothing, and they didn't touch the function or the database.
+    That's the job of the front door: limiting **per client**, so one noisy client can't hurt everyone else.
 
 ## Check yourself
 
 1. The client gets a `403`. Did you pay for Lambda? Why?
-2. `/slow` now takes 10 seconds, at 20 requests per second. How much concurrency do you need?
-3. The key leaked to GitHub. What's the damage? What would you change in the architecture so it hurts less?
-4. Why doesn't API Gateway wait more than 29 seconds by default, and what does that say about the kind of work that fits a synchronous API?
+2. The key leaked to GitHub. What's the damage? What would you change in the architecture so it hurts less?
+3. Why does API Gateway give up after 29 seconds, and what does that say about the kind of work that fits behind an API?
+
+!!! abstract "🗺️ Zoom out: what we just built"
+    A user (curl) can now add and list sites, through a front door that checks **who** is calling and **how much**.
+    But nobody is checking whether the sites are actually alive. That needs code that runs **without** a user asking. On to stage 2.
 
 ➡️ [On to stage 2](2-events.md)

@@ -58,4 +58,5 @@ nav:
       - "Stage 3 · Containers & Fargate": stages/3-containers.md
       - "Stage 4 · When to use what": decisions.md
       - "Cleanup (required)": cleanup.md
+  - "Glossary": glossary.md
   - "Instructor notes": instructor.md
