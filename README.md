@@ -1,8 +1,8 @@
-# Serverless & Containers Workshop · Session 7
+# Serverless Workshop · Session 7
 
 📖 **Full guide:** https://having-fun-serverless.github.io/serverless-containers-workshop/
 
-An architecture workshop where we build an **Uptime Monitor** with Lambda, API Gateway, EventBridge, Docker, ECR and ECS Fargate.
+An architecture workshop where we build the API of an **Uptime Monitor** with API Gateway, Lambda and DynamoDB.
 The code is already written. The focus is on **the decisions**: why we chose each component, the alternatives, and the cost.
 
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/having-fun-serverless/serverless-containers-workshop)
@@ -10,15 +10,11 @@ The code is already written. The focus is on **the decisions**: why we chose eac
 ## Repo layout
 
 ```text
-templates/        SAM templates, one per stage (each one = previous + new resources)
-  01-api.yaml             API Gateway + Lambda + DynamoDB
-  02-events.yaml          + EventBridge Scheduler + Event Bus rule
-  03-container-infra.yaml + S3 bucket, IAM roles, log group for the Fargate job
-src/              Lambda functions (api, checker, notifier)
-report/           Container: Dockerfile + report job + ECS task definition template
-scripts/          check-env, env loader, cold-start demo, Fargate fallback, cleanup
-tests/            Local tests (pytest + moto), no AWS account needed
-docs/             The workshop guide (MkDocs → GitHub Pages)
+templates/01-api.yaml   SAM template: API Gateway + Lambda + DynamoDB
+src/api/                The Lambda function
+scripts/                check-env, env loader, cold-start demo, cleanup
+tests/                  Local tests (pytest + moto), no AWS account needed
+docs/                   The workshop guide and slides (MkDocs → GitHub Pages)
 ```
 
 ## Quick start

@@ -4,20 +4,17 @@
 scripts/cleanup.sh
 ```
 
-Safe to run at any point, and more than once: after stage 1, after stage 3, or if you're leaving early.
+Safe to run at any point, and more than once: at the end of class, or if you're leaving early.
 
 The script deletes, in order:
 
-1. ECS: stops tasks, deletes the cluster and the task definitions.
-2. ECR: deletes the repository and its images.
-3. S3: empties the reports bucket. CloudFormation won't delete a bucket that still has files in it.
-4. CloudFormation: `sam delete` removes the stack, and the build files SAM uploaded for it.
-5. CloudWatch Logs: deletes the log groups the Lambda functions created on their own. They aren't part of the stack, so CloudFormation doesn't know about them.
-6. Checks that nothing is left, and prints ✔ or ✘ for each kind of resource.
+1. CloudFormation: `sam delete` removes the stack (API Gateway, the function, the table, the role, the API key), and the build files SAM uploaded for it.
+2. CloudWatch Logs: deletes the log group the function created on its own. It isn't part of the stack, so CloudFormation doesn't know about it.
+3. Checks that nothing is left, and prints ✔ or ✘ for each.
 
-!!! question "Why in this order?"
-    Everything we created with the CLI is unknown to CloudFormation, so it won't be deleted with the stack.
-    That's another cost of "part IaC, part manual": **someone has to remember**.
+!!! question "Why is the log group a separate step?"
+    Lambda creates its log group the first time the function writes a log line, not CloudFormation. So the stack doesn't know it exists, and won't delete it.
+    Anything a template didn't create, **someone has to remember** to delete.
 
 ## Verify
 
@@ -26,8 +23,6 @@ The last lines of the script should all be ✔:
 ```text
 == Verify: is anything left?
   ✔ no CloudFormation stack uptime-monitor
-  ✔ no ECS cluster uptime
-  ✔ no ECR repository uptime-report
   ✔ no workshop log groups
 ```
 

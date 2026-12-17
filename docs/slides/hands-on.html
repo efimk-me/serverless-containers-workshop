@@ -138,6 +138,22 @@
   .sched div small { font-weight: 500; opacity: .8; }
   .sched-times { display: flex; font-size: .5em; color: var(--muted); font-weight: 700; }
 
+
+  /* DynamoDB: jump by key vs read everything */
+  .ddb { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 10px; }
+  .ddb .dlane h3 { font-size: .8em; margin: 0 0 16px; }
+  .ddb .tbl { border: 2px solid var(--line); border-radius: 14px; overflow: hidden; background: #fff; }
+  .ddb .drow { display: flex; gap: 14px; padding: 12px 20px; font-family: "JetBrains Mono", monospace; font-size: .56em; border-top: 1px solid var(--line); }
+  .ddb .drow:first-child { border-top: none; }
+  .ddb .drow b { color: var(--purple); min-width: 5.5em; }
+  .ddb .cost { margin-top: 14px; font-size: .58em; font-weight: 800; }
+  .ddb .get.visible .drow.hit { animation: ddbHit 2.4s ease-in-out infinite; }
+  @keyframes ddbHit { 0%,15% { background: #fff; } 25%,85% { background: var(--green-soft); box-shadow: inset 6px 0 0 var(--green); } 100% { background: #fff; } }
+  .ddb .scan.visible .drow { animation: ddbScan 3.2s linear infinite; }
+  .ddb .scan.visible .drow:nth-child(1) { animation-delay: 0s; }   .ddb .scan.visible .drow:nth-child(2) { animation-delay: .4s; }
+  .ddb .scan.visible .drow:nth-child(3) { animation-delay: .8s; }  .ddb .scan.visible .drow:nth-child(4) { animation-delay: 1.2s; }
+  .ddb .scan.visible .drow:nth-child(5) { animation-delay: 1.6s; } .ddb .scan.visible .drow:nth-child(6) { animation-delay: 2s; }
+  @keyframes ddbScan { 0% { background: #fff; } 6%,14% { background: var(--red-soft); box-shadow: inset 6px 0 0 var(--red); } 22%,100% { background: #fff; } }
   /* serverless ladder: car analogy <-> AWS */
   .ladder { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 22px; }
   .rung { border: 2px solid var(--line); background: #fff; border-radius: 14px; padding: 22px 20px; display: flex; flex-direction: column; }
@@ -232,64 +248,6 @@
   .door.gw { border-color: var(--purple); } .door.gw h3 { color: var(--purple); } .door.gw .price { background: var(--purple-soft); color: var(--purple); }
   .door.url { border-color: var(--green); } .door.url h3 { color: #1b5e20; } .door.url .price { background: #e8f5e9; color: #1b5e20; }
 
-  /* eventbridge two faces animation */
-  .lane .clock-node { border-color: var(--amber); background: var(--amber-soft); color: #8a6000; }
-  .lane .bus-node { border-color: var(--purple); background: var(--purple-soft); color: var(--purple); }
-  .lane .badge.time { background: #c98a00; } .lane .badge.event { background: var(--purple); }
-  .lane .code { position: absolute; left: 31%; top: 14px; transform: translateX(-50%); font-family: ui-monospace, Menlo, monospace; font-size: .5em; font-weight: 700; color: #8a6000; background: var(--amber-soft); padding: .15em .6em; border-radius: 8px; }
-  .lane .evname { position: absolute; left: 31%; top: 14px; transform: translateX(-50%); font-size: .5em; font-weight: 800; color: var(--red); }
-  .fragment.visible .lane-time .clock-node .i { display: inline-block; animation: eb-ring 4s ease-in-out infinite; }
-  .fragment.visible .lane-time .tick { animation: eb-tick 4s linear infinite; }
-  @keyframes eb-ring { 0%,6%,14%,100% { transform: rotate(0); } 8% { transform: rotate(-18deg); } 10% { transform: rotate(18deg); } 12% { transform: rotate(-12deg); } }
-  @keyframes eb-tick { 0%,8% { left: 12%; opacity: 0; } 10% { left: 12%; opacity: 1; } 45% { left: 50%; opacity: 1; } 46%,100% { left: 50%; opacity: 0; } }
-  .fragment.visible .lane-time .fn-time { animation: eb-glow 4s linear infinite; }
-  @keyframes eb-glow { 0%,45% { box-shadow: none; } 48%,70% { box-shadow: 0 0 0 8px rgba(46,125,50,.25); } 75%,100% { box-shadow: none; } }
-  .fragment.visible .lane-event .ev1 { animation: eb-ev1 5s linear infinite; }
-  .fragment.visible .lane-event .ev2 { animation: eb-ev2 5s linear infinite; }
-  @keyframes eb-ev1 { 0% { left: 12%; opacity: 1; } 35% { left: 50%; opacity: 1; } 36%,100% { left: 50%; opacity: 0; } }
-  @keyframes eb-ev2 { 0%,44% { left: 50%; opacity: 0; } 45% { left: 50%; opacity: 1; } 80% { left: 88%; opacity: 1; } 81%,100% { left: 88%; opacity: 0; } }
-  .fragment.visible .lane-event .bus-node .i { display: inline-block; animation: eb-shout 5s ease-in-out infinite; }
-  @keyframes eb-shout { 0%,34%,50%,100% { transform: scale(1); } 40% { transform: scale(1.35); } }
-
-  /* containers vocabulary: recipe -> meal -> freezer -> heating */
-  .kitchen { display: flex; align-items: stretch; justify-content: space-between; margin-top: 70px; }
-  .kitchen .step { width: 245px; border: 3px solid var(--line); border-radius: 20px; background: #fff; padding: 24px 14px; text-align: center; }
-  .kitchen .step .i { font-size: 3.4em; line-height: 1; display: inline-block; }
-  .kitchen .step h3 { font-size: .95em; margin: 14px 0 6px; }
-  .kitchen .step p { font-size: .68em; color: var(--muted); margin: 0; line-height: 1.3; }
-  .kitchen .arrow { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
-  .kitchen .arrow code { font-size: .5em; white-space: nowrap; }
-  .kitchen .arrow .line { width: 80%; height: 4px; background: var(--teal); border-radius: 2px; position: relative; }
-  .kitchen .arrow .line::after { content: ""; position: absolute; right: -4px; top: -7px; border: 9px solid transparent; border-left: 12px solid var(--teal); border-right: 0; }
-  .reveal .kitchen .arrow.fragment { opacity: 1; visibility: visible; transform: none; clip-path: inset(0 100% 0 0); transition: clip-path .8s ease-out; }
-  .reveal .kitchen .arrow.fragment.visible { clip-path: inset(0 -20px 0 0); }
-  .kitchen .s-file { border-color: #b9a6e0; } .kitchen .s-img { border-color: var(--purple); } .kitchen .s-reg { border-color: #4fa3d1; } .kitchen .s-run { border-color: var(--red); }
-  .kitchen .s-run.visible .i { animation: k-heat 1.6s ease-in-out infinite; }
-  @keyframes k-heat { 0%,100% { transform: scale(1); filter: none; } 50% { transform: scale(1.15); filter: drop-shadow(0 0 10px rgba(229,57,53,.6)); } }
-  @keyframes k-cold { 0% { transform: translateY(-20px); opacity: 0; } 60% { transform: translateY(4px); opacity: 1; } 100% { transform: none; } }
-
-  /* ECS race: a 40-minute job on Lambda vs Fargate */
-  .race { margin-top: 80px; display: flex; flex-direction: column; gap: 60px; }
-  .race .rl { display: grid; grid-template-columns: 170px 1fr 150px; align-items: center; gap: 18px; }
-  .race .who { font-weight: 800; font-size: .95em; }
-  .race .track { position: relative; height: 80px; background: #f1eef8; border-radius: 12px; overflow: visible; }
-  .race .bar { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 12px; }
-  .race .boot { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: repeating-linear-gradient(45deg,#cfc8de 0 8px,#e2ddec 8px 16px); border-radius: 12px 0 0 12px; }
-  .race .wall { position: absolute; left: 67.5%; top: -10px; bottom: -10px; width: 6px; margin-left: -3px; background: var(--red); border-radius: 3px; }
-  .race .wall-label { position: absolute; left: 67.5%; top: -40px; transform: translateX(-50%); font-size: .55em; font-weight: 800; color: var(--red); white-space: nowrap; }
-  .race .end { font-size: .75em; font-weight: 800; opacity: 0; }
-  .race-axis { display: grid; grid-template-columns: 170px 1fr 150px; gap: 18px; margin-top: 8px; }
-  .race-axis .ticks { position: relative; height: 24px; font-size: .5em; color: var(--muted); font-weight: 700; }
-  .race-axis .ticks span { position: absolute; transform: translateX(-50%); }
-  .fragment.visible .rl-lambda .bar { animation: race-lambda 2.6s ease-in forwards; }
-  .fragment.visible .rl-lambda .end { animation: race-show .4s ease-out 2.7s forwards; }
-  @keyframes race-lambda { from { width: 0; } to { width: 67.5%; } }
-  .fragment.visible .rl-fargate .boot { animation: race-boot .9s linear forwards; }
-  .fragment.visible .rl-fargate .bar { animation: race-fargate 3.2s ease-in .9s forwards; }
-  .fragment.visible .rl-fargate .end { animation: race-show .4s ease-out 4.2s forwards; }
-  @keyframes race-boot { from { width: 0; } to { width: 4%; } }
-  @keyframes race-fargate { from { left: 4%; width: 0; } to { left: 4%; width: 86%; } }
-  @keyframes race-show { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
 
   /* ===== hands-on deck ===== */
   .step-chip { display: inline-flex; align-items: center; gap: 10px; font-size: .48em; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; padding: .35em .9em; border-radius: 999px; color: #fff; }
@@ -399,52 +357,50 @@
 </section>
 
 <section class="divider">
-  <div class="num">1</div>
-  <h1>API + Lambda</h1>
-  <p class="muted">an API that saves sites to a table · ⏱ 25 min</p>
+  <div class="num">λ</div>
+  <h1>API + Lambda + DynamoDB</h1>
+  <p class="muted">an API that saves sites to a table · ⏱ 75 min, with a break</p>
   <div class="map">
   <div class="r s1 on"><span>curl</span> → <span>API Gateway</span> → <span>λ api</span> → <span>DynamoDB</span> <span class="here">◀ we build this now</span></div>
-  <div class="r s2"><span>Scheduler</span> → <span>λ checker</span> → <span>Event Bus</span> → <span>λ notifier</span></div>
-  <div class="r s3"><span>Dockerfile</span> → <span>ECR</span> → <span>Fargate task</span> → <span>S3 report</span></div>
   </div>
-  <aside class="notes">Goal: an API with a key, backed by one Lambda function and a DynamoDB table.</aside>
+  <aside class="notes">Goal: an API with a key, backed by one Lambda function and a DynamoDB table. Steps 1-6 before the break: deploy, cold start, the locked door, adding sites. Steps 7-10 after it: inside the table, the logs, changing the code, too many calls.</aside>
 </section>
 
 <section>
   <div style="position:relative">
-  <span class="step-chip c1">Stage 1 · step 1 of 7<span class="dots"><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span>
+  <span class="step-chip c1">Hands-on · step 1 of 10<span class="dots"><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span>
   </div>
   <div class="step-head"><span class="icon">📄</span><h2>Read the template</h2></div>
   <div class="look"><span class="file">templates/01-api.yaml</span><span class="muted" style="font-size:.6em">read the wiring, not the code</span></div>
   <div class="ask fragment fade-up"><span class="lbl">🤔</span><span>Where does it say the API key is required?</span></div>
-  <aside class="notes">2 minutes. Don't read the function code; read who triggers whom and what each piece may do. Second question if time: why DynamoDBCrudPolicy on one table and not all of DynamoDB? (least privilege) (Guide: ../stages/1-api/)</aside>
+  <aside class="notes">2 minutes. Don't read the function code; read who triggers whom and what each piece may do. Second question if time: why DynamoDBCrudPolicy on one table and not all of DynamoDB? (least privilege) (Guide: ../hands-on/)</aside>
 </section>
 
 <section>
   <div style="position:relative">
-  <span class="step-chip c1">Stage 1 · step 2 of 7<span class="dots"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span>
+  <span class="step-chip c1">Hands-on · step 2 of 10<span class="dots"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span>
   </div>
   <div class="step-head"><span class="icon">🚀</span><h2>Deploy</h2></div>
   <div class="term"><span class="p">$ </span>sam build -t templates/01-api.yaml
 <span class="p">$ </span>sam deploy</div>
   <div class="see"><span class="lbl">✅</span><span><code>Successfully created/updated stack - uptime-monitor in eu-central-1</code></span></div>
   <div class="ask fragment fade-up"><span class="lbl">🤔</span><span>We wrote 3 resources. How many does the changeset create?</span></div>
-  <aside class="notes">When SAM shows the changeset, stop and count. Answer: more than 10 (12): SAM adds a role, permissions, a stage, a deployment, a usage plan and an API key. What you can't see is hard to debug. Confirm with y; ~2 minutes. Doesn't match? Unable to locate credentials / ExpiredToken: aws login --remote, then sam deploy. ROLLBACK_COMPLETE: sam delete --no-prompts and deploy again. (Guide: ../stages/1-api/)</aside>
+  <aside class="notes">When SAM shows the changeset, stop and count. Answer: more than 10 (12): SAM adds a role, permissions, a stage, a deployment, a usage plan and an API key. What you can't see is hard to debug. Confirm with y; ~2 minutes. Doesn't match? Unable to locate credentials / ExpiredToken: aws login --remote, then sam deploy. ROLLBACK_COMPLETE: sam delete --no-prompts and deploy again. (Guide: ../hands-on/)</aside>
 </section>
 
 <section>
   <div style="position:relative">
-  <span class="step-chip c1">Stage 1 · step 3 of 7<span class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span>
+  <span class="step-chip c1">Hands-on · step 3 of 10<span class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span>
   </div>
   <div class="step-head"><span class="icon">📦</span><h2>Load the variables</h2></div>
   <div class="term"><span class="p">$ </span>source scripts/env.sh</div>
   <div class="see"><span class="lbl">✅</span><span><code>API_URL</code> and <code>API_KEY</code> have values</span></div>
-  <aside class="notes">5 lines. REPORTS_BUCKET says (not deployed yet): that's stage 3, fine. Every new terminal needs source scripts/env.sh again. API_URL empty: the deploy didn't finish. (Guide: ../stages/1-api/)</aside>
+  <aside class="notes">4 lines, all with values: API_URL, API_KEY, TABLE_NAME, API_FN. Every new terminal needs source scripts/env.sh again. API_URL empty: the deploy didn't finish. (Guide: ../hands-on/)</aside>
 </section>
 
 <section>
   <div style="position:relative">
-  <span class="step-chip c1">Stage 1 · step 4 of 7<span class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i></span></span>
+  <span class="step-chip c1">Hands-on · step 4 of 10<span class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span>
   </div>
   <div class="step-head"><span class="icon">🧊</span><h2>See a cold start</h2></div>
   <div class="term"><span class="p">$ </span>scripts/cold-start.sh</div>
@@ -452,24 +408,24 @@
 <span class="fast">call 2: 0.06s</span>  "instance_age_seconds": 1.5, "invocations_on_this_instance": 2
 <span class="fast">call 3: 0.05s</span>  "instance_age_seconds": 1.6, "invocations_on_this_instance": 3</div>
   <div class="see"><span class="lbl">✅</span><span>🐢 call 1 slow, count = 1 &nbsp;·&nbsp; ⚡ calls 2–5 fast, count 2, 3, 4…</span></div>
-  <aside class="notes">Run it right after loading the variables, before anything else calls the API: the function hasn't run yet, so call 1 has to wake it up. Call 1 slow (up to ~1 s), age close to 0, count 1: the cold start, AWS prepared a fresh environment and ran the startup code once. Calls 2-5 fast, age growing, count going up: the same warm environment served every call. Count doesn't start at 1 and all calls are fast: something called it first, it's already warm; that's the warm half, fine. An idle function (often 10+ minutes) goes cold again. Don't change the function in the console: the template is the source of truth, hand changes are drift. (Guide: ../stages/1-api/)</aside>
+  <aside class="notes">Run it right after loading the variables, before anything else calls the API: the function hasn't run yet, so call 1 has to wake it up. Call 1 slow (up to ~1 s), age close to 0, count 1: the cold start, AWS prepared a fresh environment and ran the startup code once. Calls 2-5 fast, age growing, count going up: the same warm environment served every call. Count doesn't start at 1 and all calls are fast: something called it first, it's already warm; that's the warm half, fine. An idle function (often 10+ minutes) goes cold again. Don't change the function in the console: the template is the source of truth, hand changes are drift. (Guide: ../hands-on/)</aside>
 </section>
 
 <section>
   <div style="position:relative">
-  <span class="step-chip c1">Stage 1 · step 5 of 7<span class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i></span></span>
+  <span class="step-chip c1">Hands-on · step 5 of 10<span class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span>
   </div>
   <div class="step-head"><span class="icon">🚪</span><h2>Knock without a key</h2></div>
   <div class="term"><span class="p">$ </span>curl -s $API_URL/health
 <span class="p">$ </span>curl -s $API_URL/sites</div>
   <div class="see"><span class="lbl">✅</span><span><code>{"message":"Forbidden"}</code></span></div>
   <div class="ask fragment fade-up"><span class="lbl">🤔</span><span>Who said no: Lambda or API Gateway?</span></div>
-  <aside class="notes">/health works (no key needed). /sites without a key: Forbidden. Answer: API Gateway. The Lambda never ran, so we didn't pay for it either. (Guide: ../stages/1-api/)</aside>
+  <aside class="notes">/health works (no key needed). /sites without a key: Forbidden. Answer: API Gateway. The Lambda never ran, so we didn't pay for it either. (Guide: ../hands-on/)</aside>
 </section>
 
 <section>
   <div style="position:relative">
-  <span class="step-chip c1">Stage 1 · step 6 of 7<span class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i></span></span>
+  <span class="step-chip c1">Hands-on · step 6 of 10<span class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span>
   </div>
   <div class="step-head"><span class="icon">➕</span><h2>Add two sites, with the key</h2></div>
   <div class="term"><span class="p">$ </span>curl -s -X POST $API_URL/sites -H "x-api-key: $API_KEY" \
@@ -478,232 +434,66 @@
   -d '{"url": "https://this-site-does-not-exist.invalid"}'
 <span class="p">$ </span>curl -s $API_URL/sites -H "x-api-key: $API_KEY"</div>
   <div class="see"><span class="lbl">✅</span><span>2 sites, both <code>"status": "UNKNOWN"</code></span></div>
-  <aside class="notes">UNKNOWN because nobody has checked them yet: that's stage 2. Forbidden even with the key: API_KEY is empty, run source scripts/env.sh. Right after a deploy the key can take ~30 seconds to start working. (Guide: ../stages/1-api/)</aside>
+  <aside class="notes">Each POST answers with the new site and its id. UNKNOWN because nobody checks them: in the full Uptime Monitor a checker would update it, not today. Forbidden even with the key: API_KEY is empty, run source scripts/env.sh. Right after a deploy the key can take ~30 seconds to start working. (Guide: ../hands-on/)</aside>
+</section>
+
+<section class="divider">
+  <div class="num">☕</div>
+  <h1>Break</h1>
+  <p class="muted">10 minutes · then: inside the table, the logs, changing the code</p>
+  <aside class="notes">Before the break: check that everyone has 2 sites in the table (step 6). Anyone who doesn't gets help now.</aside>
 </section>
 
 <section>
   <div style="position:relative">
-  <span class="step-chip c1">Stage 1 · step 7 of 7<span class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span></span>
+  <span class="step-chip c1">Hands-on · step 7 of 10<span class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i></span></span>
+  </div>
+  <div class="step-head"><span class="icon">🗄️</span><h2>Look inside the table</h2></div>
+  <div class="term long"><span class="p">$ </span>aws dynamodb scan --table-name $TABLE_NAME \
+  --query 'Items[].[id.S, url.S, status.S]' --output table
+<span class="p">$ </span>ID=$(aws dynamodb scan --table-name $TABLE_NAME --query 'Items[0].id.S' --output text)
+<span class="p">$ </span>aws dynamodb get-item --table-name $TABLE_NAME --key "{\"id\": {\"S\": \"$ID\"}}"</div>
+  <div class="see"><span class="lbl">✅</span><span>the scan lists your 2 sites · <code>get-item</code> returns 1</span></div>
+  <div class="ask fragment fade-up"><span class="lbl">🤔</span><span>Scan or get-item: which one still works at 2 million sites?</span></div>
+  <aside class="notes">We read the table directly, without the API. The scan reads every item; get-item goes straight to one item by its key. Values come wrapped with their type, like {"S": "https://..."} (S = string). Answer: get-item, same cost at any size. A scan reads everything, so it gets slower and pricier as the table grows; our GET /sites is a scan (Decision 3). Optional: DynamoDB, Tables, uptime-monitor-SitesTable, Explore table items, look don't edit. ResourceNotFoundException: TABLE_NAME is empty, run source scripts/env.sh. (Guide: ../hands-on/)</aside>
+</section>
+
+<section>
+  <div style="position:relative">
+  <span class="step-chip c1">Hands-on · step 8 of 10<span class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i></span></span>
+  </div>
+  <div class="step-head"><span class="icon">📜</span><h2>Read the logs</h2></div>
+  <div class="term long"><span class="p">$ </span>sam logs -n ApiFunction --stack-name uptime-monitor --start-time '30min ago'</div>
+  <div class="out">REPORT RequestId: 1f2e...  Duration: 9.81 ms  <span class="fast">Billed Duration: 10 ms</span>  Memory Size: 256 MB
+REPORT RequestId: 7a0c...  Duration: 212.4 ms  Billed Duration: ...  <span class="slow">Init Duration: 512.3 ms</span></div>
+  <div class="see"><span class="lbl">✅</span><span>one <code>REPORT</code> line per call · the first has <code>Init Duration</code></span></div>
+  <div class="ask fragment fade-up"><span class="lbl">🤔</span><span>You made more calls than there are REPORT lines. Which are missing?</span></div>
+  <aside class="notes">Every call that reached the function left a REPORT line: duration, billed duration, memory. Init Duration appears only on the cold start from step 4: AWS measuring it. Answer: the 403s from step 5. API Gateway stopped them, the function never ran, wrote nothing, cost nothing. Nothing printed: widen the window, --start-time '2h ago'; logs can take a few seconds to show up. (Guide: ../hands-on/)</aside>
+</section>
+
+<section>
+  <div style="position:relative">
+  <span class="step-chip c1">Hands-on · step 9 of 10<span class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i></span></span>
+  </div>
+  <div class="step-head"><span class="icon">✏️</span><h2>Change the code, deploy again</h2></div>
+  <div class="look"><span class="file">src/api/app.py</span><span class="muted" style="font-size:.6em">in <code>add_site</code>, add one field</span></div><div class="out">item = {"id": str(uuid.uuid4())[:8], "url": url, "status": "UNKNOWN",
+        <span class="fast">"added_at": time.strftime("%Y-%m-%d %H:%M:%S")</span>}</div>
+  <div class="term"><span class="p">$ </span>sam build -t templates/01-api.yaml &amp;&amp; sam deploy</div>
+  <div class="see"><span class="lbl">✅</span><span>changeset: only <code>ApiFunction</code> · the new site has <code>added_at</code></span></div>
+  <div class="ask fragment fade-up"><span class="lbl">🤔</span><span>Why didn't the table complain about the new field?</span></div>
+  <aside class="notes">Students open src/api/app.py, find the item line in add_site and add the added_at field (the slide shows the new line; the item and its 2 lines are Python, not shell commands). Before typing y: only one resource is modified, ApiFunction. Code changed, not wiring. Then: curl -s -X POST $API_URL/sites -H "x-api-key: $API_KEY" -d '{"url": "https://aws.amazon.com"}' and list the sites. 3 sites, only the new one has added_at. Answer: DynamoDB has no fixed columns, only the key is required; the flip side is that nothing stops a typo either. Run scripts/cold-start.sh once more: call 1 is slow again, new code means new environments. No added_at: the file wasn't saved, or sam build didn't run. (Guide: ../hands-on/)</aside>
+</section>
+
+<section>
+  <div style="position:relative">
+  <span class="step-chip c1">Hands-on · step 10 of 10<span class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span></span>
   </div>
   <div class="step-head"><span class="icon">🚦</span><h2>Too many calls at once</h2></div>
   <div class="term"><span class="p">$ </span>for i in $(seq 40); do curl -s -o /dev/null -w "%{http_code}\n" \
   $API_URL/sites -H "x-api-key: $API_KEY" &amp; done | sort | uniq -c</div>
   <div class="see"><span class="lbl">✅</span><span>some <code>200</code>, many <code>429</code></span></div>
   <div class="ask fragment fade-up"><span class="lbl">🤔</span><span>Who sent the 429s?</span></div>
-  <aside class="notes">The usage plan allows 5 requests per second, bursts of 10; we send 40 at once. Something like 12 200 and 28 429. Answer: API Gateway, before Lambda ran; the extra calls cost nothing. Only 200s: run it again right away. Only 403s: source scripts/env.sh. (Guide: ../stages/1-api/)</aside>
-</section>
-
-<section class="divider">
-  <div class="num">2</div>
-  <h1>Events &amp; schedules</h1>
-  <p class="muted">a clock runs the checker, an event calls the notifier · ⏱ 20 min</p>
-  <div class="map">
-  <div class="r s1"><span>curl</span> → <span>API Gateway</span> → <span>λ api</span> → <span>DynamoDB</span></div>
-  <div class="r s2 on"><span>Scheduler</span> → <span>λ checker</span> → <span>Event Bus</span> → <span>λ notifier</span> <span class="here">◀ we build this now</span></div>
-  <div class="r s3"><span>Dockerfile</span> → <span>ECR</span> → <span>Fargate task</span> → <span>S3 report</span></div>
-  </div>
-  <aside class="notes">Goal: the system works on its own. A clock runs the checker every 5 minutes; when a site changes status, the checker announces it on the event bus and the notifier reacts.</aside>
-</section>
-
-<section>
-  <div style="position:relative">
-  <span class="step-chip c2">Stage 2 · step 1 of 5<span class="dots"><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span>
-  </div>
-  <div class="step-head"><span class="icon">🔍</span><h2>What changed?</h2></div>
-  <div class="term"><span class="p">$ </span>diff templates/01-api.yaml templates/02-events.yaml</div>
-  <div class="see"><span class="lbl">✅</span><span>2 new functions: <code>CheckerFunction</code>, <code>NotifierFunction</code></span></div>
-  <aside class="notes">Two kinds of triggers: ScheduleV2 (time) and EventBridgeRule (event). Notice the checker's Timeout: 120, versus 10 for the API. Nothing from stage 1 was removed. (Guide: ../stages/2-events/)</aside>
-</section>
-
-<section>
-  <div style="position:relative">
-  <span class="step-chip c2">Stage 2 · step 2 of 5<span class="dots"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i></span></span>
-  </div>
-  <div class="step-head"><span class="icon">🚀</span><h2>Deploy stage 2</h2></div>
-  <div class="term"><span class="p">$ </span>sam build -t templates/02-events.yaml
-<span class="p">$ </span>sam deploy
-<span class="p">$ </span>source scripts/env.sh
-<span class="p">$ </span>echo $CHECKER_FN</div>
-  <div class="see"><span class="lbl">✅</span><span><code>echo $CHECKER_FN</code> prints a function name</span></div>
-  <aside class="notes">This time the changeset shows only Add: nothing existing changes. CHECKER_FN empty: you skipped source scripts/env.sh. Deploy failed: raise your hand, stage 1 is still fine. (Guide: ../stages/2-events/)</aside>
-</section>
-
-<section>
-  <div style="position:relative">
-  <span class="step-chip c2">Stage 2 · step 3 of 5<span class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i></span></span>
-  </div>
-  <div class="step-head"><span class="icon">⏩</span><h2>Don't wait 5 minutes</h2></div>
-  <div class="term long"><span class="p">$ </span>curl -s -X POST $API_URL/sites -H "x-api-key: $API_KEY" \
-  -d '{"url": "https://down-for-the-demo.invalid"}'
-<span class="p">$ </span>aws lambda invoke --function-name $CHECKER_FN /tmp/out.json &amp;&amp; cat /tmp/out.json
-<span class="p">$ </span>curl -s $API_URL/sites -H "x-api-key: $API_KEY"</div>
-  <div class="see"><span class="lbl">✅</span><span><code>{"checked": 3}</code> · the new site is <code>DOWN</code></span></div>
-  <aside class="notes">We add a site that's guaranteed to be down, then run the checker by hand exactly as the Scheduler would. google.com is UP. ResourceNotFoundException: CHECKER_FN is empty, source scripts/env.sh. (Guide: ../stages/2-events/)</aside>
-</section>
-
-<section>
-  <div style="position:relative">
-  <span class="step-chip c2">Stage 2 · step 4 of 5<span class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i></span></span>
-  </div>
-  <div class="step-head"><span class="icon">📣</span><h2>Did the notifier hear it?</h2></div>
-  <div class="term long"><span class="p">$ </span>sam logs --stack-name uptime-monitor -n NotifierFunction --start-time '5min ago'</div>
-  <div class="see"><span class="lbl">✅</span><span>a line with <code>SiteDown: https://down-for-the-demo.invalid</code></span></div>
-  <div class="ask fragment fade-up"><span class="lbl">🤔</span><span>Run the checker again. Is there a second alert?</span></div>
-  <aside class="notes">The emoji shows as \ud83d\udd34 in sam logs; logs can take ~10 seconds. No log at all: the first automatic run may have fired before the rule was active; add another .invalid site and invoke again (an event nobody was listening to is gone). Answer: no second alert, the status didn't change; events only go out on a change. (Guide: ../stages/2-events/)</aside>
-</section>
-
-<section>
-  <div style="position:relative">
-  <span class="step-chip c2">Stage 2 · step 5 of 5<span class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span></span>
-  </div>
-  <div class="step-head"><span class="icon">⏰</span><h2>Watch the Scheduler</h2></div>
-  <div class="look" style="margin-top:0;margin-bottom:22px"><span class="file" style="background:var(--amber-soft);color:#8a6000">Console → EventBridge → Scheduler → Schedules</span><span class="muted" style="font-size:.6em">look, don't click</span></div>
-  <div class="term"><span class="p">$ </span>sam logs --stack-name uptime-monitor -n CheckerFunction --tail</div>
-  <div class="see"><span class="lbl">✅</span><span>a new block of logs shows up on its own · <b>Ctrl+C</b> to stop</span></div>
-  <aside class="notes">Find the schedule rate(5 minutes) and when the next run is. No need to wait if it's more than a couple of minutes away: Ctrl+C and move on. (Guide: ../stages/2-events/)</aside>
-</section>
-
-<section class="stop">
-  <div class="stop-tag">✋ Stop. Your turn.</div>
-  <div class="question"><span class="tag">In pairs · 3 min</span>Every 🔴 SiteDown should also open a Jira ticket.<br>Which files change? And what if Jira is down for an hour?</div>
-  <aside class="notes">Answers: only the template and a new consumer change, not src/checker: add a rule and a new target, the checker doesn't know who listens. Jira down: async delivery retries, then the event is dropped unless you add a dead-letter queue (on the rule's target, or an SQS queue in front). Bonus: a retry runs the checker twice; make ticket creation idempotent (e.g. one ticket per site per incident) so you don't open two.</aside>
-</section>
-
-<section class="divider">
-  <div class="num">3</div>
-  <h1>Containers &amp; Fargate</h1>
-  <p class="muted">a 40-minute report Lambda can't run · ⏱ 25 min</p>
-  <div class="map">
-  <div class="r s1"><span>curl</span> → <span>API Gateway</span> → <span>λ api</span> → <span>DynamoDB</span></div>
-  <div class="r s2"><span>Scheduler</span> → <span>λ checker</span> → <span>Event Bus</span> → <span>λ notifier</span></div>
-  <div class="r s3 on"><span>Dockerfile</span> → <span>ECR</span> → <span>Fargate task</span> → <span>S3 report</span> <span class="here">◀ we build this now</span></div>
-  </div>
-  <aside class="notes">Goal: the monthly report runs 40 minutes; Lambda stops at 30. We package it as a container, run it locally, push it to ECR and run it on Fargate.</aside>
-</section>
-
-<section>
-  <div style="position:relative">
-  <span class="step-chip c3">Stage 3 · step 1 of 8<span class="dots"><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span>
-  </div>
-  <div class="step-head"><span class="icon">🏗️</span><h2>Deploy the supporting parts</h2></div>
-  <div class="term"><span class="p">$ </span>sam build -t templates/03-container-infra.yaml
-<span class="p">$ </span>sam deploy
-<span class="p">$ </span>source scripts/env.sh</div>
-  <div class="see"><span class="lbl">✅</span><span><code>REPORTS_BUCKET</code> now has a value</span></div>
-  <aside class="notes">This adds the reports bucket, the two IAM roles and a log group. The rest of stage 3 we do by hand with the CLI, on purpose, to see each piece. (Guide: ../stages/3-containers/)</aside>
-</section>
-
-<section>
-  <div style="position:relative">
-  <span class="step-chip c3">Stage 3 · step 2 of 8<span class="dots"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span>
-  </div>
-  <div class="step-head"><span class="icon">🍱</span><h2>Build the image</h2></div>
-  <div class="term"><span class="p">$ </span>docker build --platform linux/amd64 -t uptime-report:local report/
-<span class="p">$ </span>docker images uptime-report</div>
-  <div class="see"><span class="lbl">✅</span><span>one image tagged <code>local</code>, ~150–200 MB</span></div>
-  <aside class="notes">Open report/Dockerfile first: why is requirements.txt copied before the code? (cache: change the code and pip install is reused). --platform linux/amd64 matches Fargate; on an Apple-silicon Mac it's what makes the image run there. Cannot connect to the Docker daemon: raise your hand, a Codespace rebuild usually fixes it. (Guide: ../stages/3-containers/)</aside>
-</section>
-
-<section>
-  <div style="position:relative">
-  <span class="step-chip c3">Stage 3 · step 3 of 8<span class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span>
-  </div>
-  <div class="step-head"><span class="icon">💻</span><h2>Run it on your machine</h2></div>
-  <div class="term long"><span class="p">$ </span>docker run --rm \
-  --env-file &lt;(aws configure export-credentials --format env-no-export) \
-  -e AWS_REGION -e TABLE_NAME -e REPORTS_BUCKET \
-  uptime-report:local</div>
-  <div class="see"><span class="lbl">✅</span><span><code>wrote s3://.../reports/....html (3 sites)</code></span></div>
-  <aside class="notes">The container ran in the Codespace, read DynamoDB and wrote to S3. Notice host= in the output. All configuration came from environment variables, so the same image will run on AWS unchanged. Unable to locate credentials: aws login --remote. NoSuchBucket: source scripts/env.sh. (Guide: ../stages/3-containers/)</aside>
-</section>
-
-<section>
-  <div style="position:relative">
-  <span class="step-chip c3">Stage 3 · step 4 of 8<span class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span></span>
-  </div>
-  <div class="step-head"><span class="icon">🧊</span><h2>Put it in the freezer (ECR)</h2></div>
-  <div class="term"><span class="p">$ </span>aws ecr create-repository --repository-name $ECR_REPO
-<span class="p">$ </span>aws ecr get-login-password | docker login --username AWS \
-  --password-stdin ${ECR_URI%%/*}
-<span class="p">$ </span>docker tag uptime-report:local $ECR_URI:v1
-<span class="p">$ </span>docker push $ECR_URI:v1</div>
-  <div class="see"><span class="lbl">✅</span><span><code>Login Succeeded</code> · <code>v1: digest: sha256:...</code></span></div>
-  <aside class="notes">RepositoryAlreadyExistsException: fine, carry on. no basic auth credentials on push: run the docker login line again. In the console, ECR → uptime-report shows the image and its scan. (Guide: ../stages/3-containers/)</aside>
-</section>
-
-<section>
-  <div style="position:relative">
-  <span class="step-chip c3">Stage 3 · step 5 of 8<span class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i></span></span>
-  </div>
-  <div class="step-head"><span class="icon">📋</span><h2>Hand ECS the order</h2></div>
-  <div class="term long"><span class="p">$ </span>aws ecs create-cluster --cluster-name uptime
-<span class="p">$ </span>scripts/fargate/render-taskdef.sh &gt; /tmp/taskdef.json
-<span class="p">$ </span>aws ecs register-task-definition --cli-input-json file:///tmp/taskdef.json \
-  --query 'taskDefinition.taskDefinitionArn'</div>
-  <div class="see"><span class="lbl">✅</span><span>an ARN ending in <code>uptime-report:1</code></span></div>
-  <aside class="notes">The order is the task definition: image, CPU, memory, roles, env vars, logs. Open report/taskdef.template.json and find each of them. Error about an empty role or image: source scripts/env.sh and render again. (Guide: ../stages/3-containers/)</aside>
-</section>
-
-<section>
-  <div style="position:relative">
-  <span class="step-chip c3">Stage 3 · step 6 of 8<span class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i></span></span>
-  </div>
-  <div class="step-head"><span class="icon">🌐</span><h2>Find a network for it</h2></div>
-  <div class="term long"><span class="p">$ </span>SUBNET=$(aws ec2 describe-subnets --filters Name=default-for-az,Values=true \
-  --query 'Subnets[0].SubnetId' --output text)
-<span class="p">$ </span>echo $SUBNET</div>
-  <div class="see"><span class="lbl">✅</span><span><code>subnet-0abc...</code></span></div>
-  <div class="ask fragment fade-up"><span class="lbl">🤔</span><span>Prints <code>None</code>? Run <code>aws ec2 create-default-vpc</code>, then try again</span></div>
-  <aside class="notes">We use the account's default network (default VPC). Some accounts deleted it; creating it again is free and cleanup doesn't need to remove it. (Guide: ../stages/3-containers/)</aside>
-</section>
-
-<section>
-  <div style="position:relative">
-  <span class="step-chip c3">Stage 3 · step 7 of 8<span class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i></span></span>
-  </div>
-  <div class="step-head"><span class="icon">☁️</span><h2>Run it on Fargate</h2></div>
-  <div class="life"><span>PROVISIONING</span><b>→</b><span>PENDING</span><b>→</b><span>RUNNING</span><b>→</b><span>STOPPED</span></div>
-  <div class="term xlong"><span class="p">$ </span>TASK_ARN=$(aws ecs run-task --cluster uptime --launch-type FARGATE \
-  --task-definition uptime-report \
-  --network-configuration "awsvpcConfiguration={subnets=[$SUBNET],assignPublicIp=ENABLED}" \
-  --query 'tasks[0].taskArn' --output text)
-<span class="p">$ </span>aws ecs describe-tasks --cluster uptime --tasks $TASK_ARN --query 'tasks[0].lastStatus'</div>
-  <div class="see"><span class="lbl">✅</span><span>run the last line a few times and watch it change</span></div>
-  <aside class="notes">That walk through the statuses is the startup time Lambda doesn't have. Then aws logs tail $REPORT_LOG_GROUP --follow shows the job (it works for 30 seconds on purpose), Ctrl+C after the wrote s3:// line. Stuck in PENDING then STOPPED: read tasks[0].stoppedReason. ResourceInitializationError / CannotPullContainerError: no public IP or a security group with no outbound rules, raise your hand. manifest unknown: push v1 again. Stuck? scripts/fargate/run-all.sh does steps 4 and 5 in one go. (Guide: ../stages/3-containers/)</aside>
-</section>
-
-<section>
-  <div style="position:relative">
-  <span class="step-chip c3">Stage 3 · step 8 of 8<span class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span></span>
-  </div>
-  <div class="step-head"><span class="icon">📊</span><h2>Open the report</h2></div>
-  <div class="term long"><span class="p">$ </span>KEY=$(aws s3 ls s3://$REPORTS_BUCKET/reports/ | sort | tail -1 | awk '{print $4}')
-<span class="p">$ </span>aws s3 presign s3://$REPORTS_BUCKET/reports/$KEY --expires-in 600</div>
-  <div class="see"><span class="lbl">✅</span><span>open the link · <code>Generated on ip-...</code>, not your Codespace</span></div>
-  <aside class="notes">Ask out loud: same image, two places, what changed between the runs? Answer: only the environment (host, credentials from the task role); the image is identical. Build once, run anywhere. (Guide: ../stages/3-containers/)</aside>
-</section>
-
-<section class="divider">
-  <div class="num">4</div>
-  <h1>When to use what</h1>
-  <p class="muted">one system, three ways to run code · ⏱ 5 min</p>
-  <div class="map">
-  <div class="r s1 on"><span>curl</span> → <span>API Gateway</span> → <span>λ api</span> → <span>DynamoDB</span></div>
-  <div class="r s2 on"><span>Scheduler</span> → <span>λ checker</span> → <span>Event Bus</span> → <span>λ notifier</span></div>
-  <div class="r s3 on"><span>Dockerfile</span> → <span>ECR</span> → <span>Fargate task</span> → <span>S3 report</span></div>
-  </div>
-  <aside class="notes">Zoom out: the system we built uses three compute models, each because it fits the work, not because it's better.</aside>
-</section>
-
-<section>
-  <div class="kicker">Stage 4 · the fit</div>
-  <h2>Pick by the shape of the work</h2>
-  <div class="fits">
-    <div class="fit fragment fade-up" style="border-color:var(--green)"><div class="i">λ</div><h3>Lambda</h3><p>short, spiky, mostly idle</p></div>
-    <div class="fit fragment fade-up" style="border-color:var(--teal)"><div class="i">☁️</div><h3>Fargate</h3><p>long jobs, containers, no servers</p></div>
-    <div class="fit fragment fade-up" style="border-color:var(--red)"><div class="i">🖥️</div><h3>EC2</h3><p>steady and high, GPU, full control</p></div>
-  </div>
-  <aside class="notes">Lambda: up to 30 minutes, millisecond starts, you pay per request; our API, checker and notifier. Fargate: no run-time limit, 30-60 s to start, per-second billing; our report. EC2: you pay for the server even when idle, but full control (GPU, kernel, disk). The full table and the flowchart are in the guide's Stage 4 page. Also weigh what your team knows how to run, and cost at your scale.</aside>
+  <aside class="notes">The usage plan allows 5 requests per second, bursts of 10; we send 40 at once. Something like 12 200 and 28 429. Answer: API Gateway, before Lambda ran; the extra calls cost nothing. Only 200s: run it again right away. Only 403s: source scripts/env.sh. (Guide: ../hands-on/)</aside>
 </section>
 
 <section class="divider">
@@ -720,7 +510,7 @@
   <div class="step-head"><span class="icon">🧹</span><h2>Delete everything</h2></div>
   <div class="term"><span class="p">$ </span>scripts/cleanup.sh</div>
   <div class="see"><span class="lbl">✅</span><span>every line under <code>== Verify</code> is <code>✔</code></span></div>
-  <aside class="notes">Deletes in order: ECS tasks, cluster and task definitions; the ECR repository; empties and deletes the reports bucket; sam delete for the stack; the Lambda log groups. Safe to run more than once. Expected: ✔ no CloudFormation stack uptime-monitor, ✔ no ECS cluster uptime, ✔ no ECR repository uptime-report, ✔ no workshop log groups. SAM's own helper stack (aws-sam-cli-managed-default) stays on purpose; --include-sam-bucket removes it if the account was only for the workshop. (Guide: ../cleanup/)</aside>
+  <aside class="notes">Deletes the stack with sam delete (gateway, function, table, role, key) and the function's log group, which Lambda created on its own so the stack doesn't know about it. Safe to run more than once. Wait until everyone's Verify lines are all ✔ before anyone leaves. SAM's shared helper stack stays on purpose, see the cleanup page. (Guide: ../cleanup/)</aside>
 </section>
 
 <section>
@@ -736,9 +526,9 @@
 <section class="divider">
   <div class="kicker">That's it</div>
   <h1>You built it 🎉</h1>
-  <p class="muted">An API, a clock, an event bus and a container. And you deleted it all.</p>
+  <p class="muted">An API with a key, a function and a table. Then you changed it, and deleted it all.</p>
   <div class="qr" data-qr="https://having-fun-serverless.github.io/serverless-containers-workshop/" style="margin-top:20px"></div>
-  <aside class="notes">Wrap up: one system, three compute models, each picked by the shape of the work. The guide stays online for anyone who wants to do it again at home.</aside>
+  <aside class="notes">Wrap up: a front door that checks who and how much, code that runs only when called, a table with no server. Nothing ran, or cost, while nobody called. The guide stays online for anyone who wants to do it again at home.</aside>
 </section>
 </div></div>
 

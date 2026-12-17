@@ -46,14 +46,3 @@ def test_rejects_bad_url(aws):
     r = api.handler({"httpMethod": "POST", "resource": "/sites", "body": '{"url": "ftp://x"}'}, None)
     assert r["statusCode"] == 400
 
-
-def test_checker_publishes_event_when_site_goes_down(aws, monkeypatch):
-    checker = load("checker")
-    checker.TABLE.put_item(Item={"id": "a", "url": "https://down.invalid", "status": "UP"})
-    sent = []
-    monkeypatch.setattr(checker, "probe", lambda url: (False, 12, "URLError"))
-    monkeypatch.setattr(checker, "publish", lambda t, s, d: sent.append(t))
-    checker.handler({}, None)
-    assert sent == ["SiteDown"]
-    item = checker.TABLE.get_item(Key={"id": "a"})["Item"]
-    assert item["status"] == "DOWN" and item["checks_total"] == 1 and item["checks_up"] == 0

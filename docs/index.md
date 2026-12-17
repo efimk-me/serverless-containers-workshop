@@ -1,9 +1,9 @@
-# Session 7: Serverless & Containers
+# Session 7: Serverless
 
 Today we don't write code. The code is already written and waiting in the repo.
 Today we decide **where the code runs, what triggers it, and what each decision costs**.
 
-Together we'll build one system, the **Uptime Monitor**, which checks whether websites are alive.
+We'll build the API of an **Uptime Monitor**, a system that checks whether websites are alive: the part where a user adds sites and lists them.
 Every service we cover goes into it because the system needed it, not because it was on a list.
 
 ## What we're building
@@ -14,42 +14,21 @@ flowchart LR
     APIGW --> L1[λ api]
     L1 --> DDB[(DynamoDB<br/>sites)]
 
-    SCH[EventBridge<br/>Scheduler<br/>every 5 min] --> L2[λ checker]
-    L2 -->|HTTP probe| WEB((the internet))
-    L2 --> DDB
-    L2 -->|SiteDown event| BUS{{EventBridge<br/>default bus}}
-    BUS -->|rule| L3[λ notifier]
-
-    ECR[(ECR<br/>image registry)] -.image.-> F[ECS Fargate task<br/>report job]
-    F --> DDB
-    F --> S3[(S3<br/>reports)]
-
     classDef s1 fill:#ede7f6,stroke:#7e57c2
-    classDef s2 fill:#fff8e1,stroke:#ffb300
-    classDef s3 fill:#e0f2f1,stroke:#00897b
     class APIGW,L1,DDB s1
-    class SCH,L2,BUS,L3 s2
-    class ECR,F,S3 s3
 ```
 
-| Stage | What we add | The architecture question |
-|---|---|---|
-| **1** :purple_circle: | API Gateway, Lambda, DynamoDB | How do you put a function on the internet, and who is allowed to call it? What happens when one client calls too much? |
-| **2** :yellow_circle: | EventBridge Scheduler, Event Bus | What runs code when no user clicks anything? How does one component tell another something without knowing it exists? |
-| **3** :green_circle: | Docker, ECR, ECS Fargate | What do you do when the job takes longer than 30 minutes? |
-| **4** | Discussion | When Lambda, when a container, when EC2? |
+**The architecture question:** how do you put a function on the internet, who is allowed to call it, where does it keep its data, and what happens when one client calls too much?
 
 ## Schedule (2 hours)
 
 | Time | What |
 |---|---|
-| 0:00 – 0:25 | [Part A: Theory](theory.md) ([slides](slides/index.html)). The service map and the right questions, with a ✋ stop after every section |
-| 0:25 – 0:50 | Part B: Hands-on ([slides](slides/hands-on.html)). [Stage 1: API + Lambda](stages/1-api.md) |
-| 0:50 – 1:05 | ☕ Break |
-| 1:05 – 1:25 | [Stage 2: Events & schedules](stages/2-events.md) |
-| 1:25 – 1:50 | [Stage 3: Containers & Fargate](stages/3-containers.md) |
-| 1:50 – 1:55 | [Stage 4: When to use what](decisions.md) |
-| 1:55 – 2:00 | [Cleanup](cleanup.md), together, on screen |
+| 0:00 – 0:25 | [Part A: Theory](theory.md) ([slides](slides/index.html)). What serverless means, Lambda, API Gateway and DynamoDB, with a ✋ stop after every section |
+| 0:25 – 1:00 | [Part B: Hands-on](hands-on.md) ([slides](slides/hands-on.html)), steps 1–6: deploy, cold start, the locked door, adding sites |
+| 1:00 – 1:10 | ☕ Break |
+| 1:10 – 1:50 | Hands-on, steps 7–10: inside the table, the logs, changing the code, too many calls |
+| 1:50 – 2:00 | [Cleanup](cleanup.md), together, on screen |
 
 ## How we work
 
@@ -59,12 +38,8 @@ flowchart LR
 - **The purple boxes** :material-file-document-outline: are the point. Each one is an architecture decision: what we chose, the alternatives, the cost, and when we'd choose differently.
 - **The console is for looking only.** Everything is created from the templates and scripts, so cleanup can find it. Things you create by clicking can cost money and won't be cleaned up.
 
-!!! warning "What it costs: ~$0"
-    | Stage | Cost |
-    |---|---|
-    | 1 · API Gateway, Lambda, DynamoDB | $0, inside the free tier |
-    | 2 · EventBridge Scheduler and Event Bus | $0, inside the free tier |
-    | 3 · One run of a Fargate task, and an image in ECR for an hour | A fraction of a cent, covered by the new-account credits |
+!!! warning "What it costs: $0"
+    API Gateway, Lambda and DynamoDB all stay inside the free tier for everything we do today.
 
     Always finish with [Cleanup](cleanup.md): it returns the account to how it was before class.
     Leaving early? Run `scripts/cleanup.sh` before you go.

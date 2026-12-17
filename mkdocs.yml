@@ -1,5 +1,5 @@
-site_name: "Session 7 · Serverless & Containers"
-site_description: "Architecture workshop: Lambda, API Gateway, EventBridge, ECR, ECS Fargate"
+site_name: "Session 7 · Serverless"
+site_description: "Architecture workshop: API Gateway, Lambda and DynamoDB"
 repo_url: https://github.com/having-fun-serverless/serverless-containers-workshop
 repo_name: serverless-containers-workshop
 edit_uri: ""
@@ -52,11 +52,7 @@ nav:
   - "Welcome": index.md
   - "Before class (required)": prework.md
   - "Part A · Theory": theory.md
-  - "Part B · Workshop":
-      - "Stage 1 · API + Lambda": stages/1-api.md
-      - "Stage 2 · Events & schedules": stages/2-events.md
-      - "Stage 3 · Containers & Fargate": stages/3-containers.md
-      - "Stage 4 · When to use what": decisions.md
-      - "Cleanup (required)": cleanup.md
+  - "Part B · Hands-on": hands-on.md
+  - "Cleanup (required)": cleanup.md
   - "Glossary": glossary.md
   - "Instructor notes": instructor.md

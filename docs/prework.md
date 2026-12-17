@@ -16,7 +16,7 @@ There's no time for installs during class. If you show up without this done, you
 
 ## 2. Workspace in Codespaces
 
-Everyone works in exactly the same environment: Python, Docker, AWS CLI and SAM are preinstalled.
+Everyone works in exactly the same environment: Python, the AWS CLI and SAM are preinstalled.
 
 1. Go to the [workshop repo](https://github.com/having-fun-serverless/serverless-containers-workshop).
 2. **Code → Codespaces → Create codespace on main.**

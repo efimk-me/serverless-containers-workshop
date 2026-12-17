@@ -6,7 +6,6 @@ FAILED=0
 echo "Checking your workshop environment..."
 command -v aws    >/dev/null && ok "aws cli  $(aws --version 2>&1 | cut -d' ' -f1)" || bad "aws cli missing"
 command -v sam    >/dev/null && ok "sam cli  $(sam --version)"                       || bad "sam cli missing"
-docker info >/dev/null 2>&1  && ok "docker   $(docker --version | cut -d, -f1)"     || bad "docker is not running"
 REGION=$(aws configure get region || echo "${AWS_REGION:-}")
 [ -n "$REGION" ] && ok "region   $REGION" || bad "no region set (export AWS_REGION=eu-central-1)"
 if ID=$(aws sts get-caller-identity --query Arn --output text 2>/dev/null); then

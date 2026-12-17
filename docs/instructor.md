@@ -8,7 +8,7 @@
     - Finish with `scripts/cleanup.sh` and make sure every line under `Verify` is ✔.
 - [ ] Open your own Codespace and leave it running.
 - [ ] Open two tabs: the [theory slides](slides/index.html) and the [hands-on slides](slides/hands-on.html). The hands-on deck has one step per slide, with the command, the expected result, and the troubleshooting in the speaker notes (press **S**).
-- [ ] **Backup:** a full stage 3 stack already running in your account, in case the live deploy gets stuck.
+- [ ] **Backup:** the stack already deployed in your account, in case the live deploy gets stuck.
 - [ ] Bump the terminal font size and use a dark theme.
 
 ## Two rules for the whole session
@@ -16,40 +16,35 @@
 1. **✋ Stop. Your turn.** Every theory section ends with a stop slide. Really stop: ask the pair question, count to 10 in silence, and don't move on until you've heard at least two questions. If nobody talks, ask someone by name, kindly. This is what kept previous classes engaged.
 2. **✅ Checkpoints.** After every hands-on step, ask "did it work?" and look around the room. Anyone with a ✋ gets help **before** you continue: if you run ahead, nobody finishes, and lost students start clicking around the console (which is how surprise bills start). A TA walking the room helps a lot.
 
-Switch between zoom levels on purpose: every section and stage starts and ends with the "🗺️ Zoom out" map. Show it, say where we are, then go into detail.
+Switch between zoom levels on purpose: the hands-on part starts and ends with the "🗺️ Zoom out" map. Show it, say where we are, then go into detail.
 
 ## Detailed schedule
 
 | Time | What | Tip |
 |---|---|---|
-| 0:00 | Opening: "Today we don't write code", what "serverless" means, the system, the demo and its cost | Answer "will this cost me?" right away |
-| 0:05 | Theory 1–2: spectrum and Lambda + 2 stops | The taxi vs car analogy carries the whole session |
-| 0:13 | Theory 3–4: API GW and EventBridge + 2 stops | "An API key is not a login" |
-| 0:19 | Theory 5–6: containers and ECS + 2 stops | Keep it short. Most of the understanding comes in stage 3 |
-| 0:24 | "Nobody gets left behind" slide, `scripts/check-env.sh` for everyone | First checkpoint: everyone green before stage 1 |
-| 0:25 | **Stage 1**: read ADRs 1.1–1.2 out loud, then deploy | Cover 1.3–1.4 while it deploys |
-| 0:35 | Cold start, right after `source scripts/env.sh` | Before anything else calls the API, or the function is already warm |
-| 0:38 | curl, 403, adding sites | Ask "who returned the 403?" |
-| 0:44 | The 429 from the usage plan | "Who stopped us, and did it cost anything?" |
-| 0:50 | ☕ Break | Before the break: whoever is done kicks off the stage 2 deploy |
-| 1:05 | **Stage 2**: ADRs 2.1–2.2, deploy | |
-| 1:12 | Manual invoke, notifier logs | |
-| 1:18 | Jira exercise in pairs | Question 3 (idempotency) is the important one |
-| 1:25 | **Stage 3**: "the report takes 40 minutes", ADR 3.1 | The moment Lambda "breaks" |
-| 1:28 | Deploy + docker build + local run | |
-| 1:36 | ECR push, run-task | While it's PROVISIONING, talk through ADR 3.3 (NAT) |
-| 1:46 | Report in the browser | |
-| 1:50 | **Stage 4**: the "pick by the shape of the work" slide | The scenarios stay on the "When to use what" page, as homework |
-| 1:55 | Cleanup together | Don't skip it. Run it on screen, and wait until everyone's `Verify` lines are ✔ |
+| 0:00 | Opening: "Today we don't write code", what "serverless" means, the three pillars | Answer "will this cost me?" right away: no, it's all free tier |
+| 0:07 | Lambda + stop | The taxi analogy carries the whole session |
+| 0:14 | API Gateway, then DynamoDB + stop | "An API key is not a login". Scan vs get-item comes back in step 7 |
+| 0:23 | "Nobody gets left behind" slide, `scripts/check-env.sh` for everyone | First checkpoint: everyone green before the deploy |
+| 0:25 | **Hands-on**: read Decisions 1–2 out loud, then deploy | Cover Decisions 3–4 while it deploys |
+| 0:37 | Cold start, right after `source scripts/env.sh` | Before anything else calls the API, or the function is already warm |
+| 0:42 | No key (403), then adding sites | Ask "who returned the 403?" |
+| 1:00 | ☕ Break | |
+| 1:10 | Step 7: scan vs get-item | Connect it to the DynamoDB stop question |
+| 1:18 | Step 8: the logs | "Which calls are missing?" The 403s never reached Lambda |
+| 1:26 | Step 9: change the code, deploy again | Make everyone read the changeset before `y`: only the function changes |
+| 1:40 | Step 10: the 429 | "Who stopped us, and did it cost anything?" |
+| 1:45 | Check yourself, in pairs | |
+| 1:50 | Cleanup together | Don't skip it. Run it on screen, and wait until everyone's `Verify` lines are ✔ |
 
 ## If you're running late
 
 | Behind by | What to cut |
 |---|---|
-| 5 min | Stage 1: skip the cold start |
-| 10 min | Stage 2: the Jira exercise becomes a whole-class question |
-| 15 min | Stage 3: the instructor runs `scripts/fargate/run-all.sh` on screen. Students do only the local build and run |
-| 20+ min | Stage 4 becomes homework. Cleanup stays |
+| 5 min | Skip the console look in step 7 |
+| 10 min | Step 8 (logs) becomes a demo on your screen |
+| 15 min | Step 9 (change and redeploy) becomes a demo on your screen. Students skip it |
+| 20+ min | "Check yourself" becomes homework. Cleanup stays |
 
 ## Common problems
 
@@ -57,16 +52,13 @@ Switch between zoom levels on purpose: every section and stage starts and ends w
 |---|---|
 | `aws login` doesn't exist | Old CLI version. Upgrade the AWS CLI, or use the secrets fallback |
 | `sam build` fails on the Python version | Rebuild the Codespace. The image ships with 3.12 |
-| `Unable to locate credentials` in `docker run` | The session expired. Run `aws login --remote` again |
-| Task stuck in `PENDING`, then `ResourceInitializationError ... i/o timeout` (or `CannotPullContainerError`) | The task can't reach ECR: no public IP, or a security group with **no outbound rules**. That happens in org-managed (Control Tower) accounts, where the default security group is locked down. Students' own new accounts are fine |
-| `SUBNET` is `None` | No default VPC in the account. `aws ec2 create-default-vpc` (free) |
-| `Value of property ... must be of type String` | They didn't run `source scripts/env.sh` after the deploy |
-| `ResourceInUseException` during cleanup | A task is still running. Wait a minute and run it again |
+| No `added_at` after the redeploy in step 9 | The file wasn't saved, or they ran `sam deploy` without `sam build` first |
+| `sam logs` prints nothing | The window is too short or logs are still arriving. Use `--start-time '2h ago'`, wait a few seconds |
 | Only `200`s in the 429 step | The calls weren't fast enough. Run the loop again right away |
 | `sam deploy` goes to the wrong region | They ran it outside the Codespace, or overrode `AWS_REGION`. The repo pins `eu-central-1` in `samconfig.toml` and the Codespace |
 
 ## Discussion points if there's time left
 
-- **Lambda as a monolith:** where's the line between "one function with a router" and "a container running Flask"?
-- **Vendor lock-in:** which parts of the system move to GCP easily, and which don't? (Hint: the image moves, the Event Bus doesn't)
-- **Observability:** how do you trace one request through API → Lambda → Bus → Lambda? (X-Ray, correlation IDs)
+- **Lambda as a monolith:** where's the line between "one function with a router" and a web server running Flask?
+- **Vendor lock-in:** which parts of what we built move to another cloud easily, and which don't? (Hint: the Python code moves, the API Gateway usage plan and DynamoDB's API don't)
+- **What's next for the Uptime Monitor:** what would it take to check every site every 5 minutes, without a user asking?

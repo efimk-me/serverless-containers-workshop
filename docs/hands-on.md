@@ -1,9 +1,14 @@
-# Stage 1: API + Lambda <span class="time-badge">25 min</span>
+# Part B: Hands-on <span class="time-badge">75 min</span>
 
-!!! abstract "🗺️ Zoom out: where we are"
-    - **▶ Stage 1 · a user asks for something:** curl → API Gateway → λ api → DynamoDB
-    - Stage 2 · nothing asks, it runs on its own: Scheduler → λ checker → Event Bus → λ notifier
-    - Stage 3 · a long job: Dockerfile → ECR → Fargate → S3 report
+!!! tip "Following in class?"
+    The same steps are in the [hands-on slides](slides/hands-on.html){ target=_blank }, one step per slide.
+
+!!! abstract "🗺️ Zoom out: what we build today"
+    The **Uptime Monitor** checks whether websites are alive. Today we build its **API**: the part where a user adds sites and lists them.
+
+    **curl → API Gateway → λ api → DynamoDB**
+
+    The rest of the system (a check every 5 minutes, alerts when a site goes down, a monthly report) is not part of today.
 
 **The question:** how do you put logic on the internet, who's allowed to call it, and what happens when someone calls it too much?
 
@@ -16,7 +21,7 @@ flowchart LR
 ```
 
 !!! danger "Leaving early, or giving up on a stage?"
-    Run `scripts/cleanup.sh` before you close the Codespace. It removes everything from every stage, and is safe to run at any point.
+    Run `scripts/cleanup.sh` before you close the Codespace. It removes everything the workshop created, and is safe to run at any point.
 
 ## How this works
 
@@ -26,9 +31,9 @@ After every step there's a green **Checkpoint** box showing what you should see.
 - **It doesn't?** Raise your hand **now**. Don't run the next command: most steps depend on the one before.
 - **The AWS console is for looking only.** Don't create anything there. It isn't in the template, so cleanup won't delete it, and it may cost money.
 
-## Decisions in this stage
+## Decisions we made for you
 
-!!! adr "Decision 1.1: REST API with an API key"
+!!! adr "Decision 1: REST API with an API key"
 
     | | |
     |---|---|
@@ -38,7 +43,7 @@ After every step there's a green **Checkpoint** box showing what you should see.
     | **The cost** | REST is ~3.5× the price of HTTP API. **An API key is not a login**: it says which client is calling, for usage limits. A leaked key is a leaked password that never expires |
     | **When we'd choose differently** | End users → HTTP API + JWT. One AWS service calling another → IAM. One simple webhook → Function URL |
 
-!!! adr "Decision 1.2: One function for all routes"
+!!! adr "Decision 2: One function for all routes"
 
     | | |
     |---|---|
@@ -48,7 +53,7 @@ After every step there's a green **Checkpoint** box showing what you should see.
     | **The cost** | Shared permissions: even `/health` can write to the table. All routes share the same memory and timeout settings. One heavy route can slow the rest |
     | **When we'd choose differently** | Routes with very different needs (one needs 3GB and 60 seconds), different teams, or strict security requirements |
 
-!!! adr "Decision 1.3: DynamoDB"
+!!! adr "Decision 3: DynamoDB"
 
     | | |
     |---|---|
@@ -58,7 +63,7 @@ After every step there's a green **Checkpoint** box showing what you should see.
     | **The cost** | No JOINs and no flexible queries. You decide up front how you'll look data up. The `scan` (read the whole table) we use won't hold up at a million sites |
     | **When we'd choose differently** | Relational data and ad-hoc reports → RDS / Aurora. Unpredictable traffic → on-demand |
 
-!!! adr "Decision 1.4: arm64 and 256MB"
+!!! adr "Decision 4: arm64 and 256MB"
 
     | | |
     |---|---|
@@ -106,7 +111,7 @@ source scripts/env.sh
 ```
 
 !!! checkpoint "Checkpoint: the variables are loaded"
-    You see 5 lines. `API_URL` and `API_KEY` have values. `REPORTS_BUCKET` says `(not deployed yet)`: that's stage 3, it's fine.
+    You see 4 lines, and all of them have values: `API_URL`, `API_KEY`, `TABLE_NAME` and `API_FN`.
 
     **Doesn't match?** `API_URL` is empty → the deploy didn't finish. Go back to the previous checkpoint.
 
@@ -140,7 +145,7 @@ The script calls `/health` 5 times and prints how long each call took, plus two 
     If you changed the function's settings in the console now, the template would still say the old value, and the next deploy would set it back.
     **The template is the source of truth**, not the console and not the CLI. Changes made by hand are called *drift*.
 
-## 5. Try the API
+## 5. Knock without a key
 
 ```bash
 curl -s $API_URL/health
@@ -154,21 +159,120 @@ curl -s $API_URL/sites
 !!! question "What did you get, and who returned it?"
     `{"message":"Forbidden"}`. The Lambda **didn't run at all**. API Gateway rejected the request before it reached the code, so we didn't pay for Lambda either.
 
+!!! checkpoint "Checkpoint: the door is locked"
+    - `/health` → `{"ok": true, "instance_age_seconds": ..., "invocations_on_this_instance": ...}`
+    - `/sites` without a key → `{"message":"Forbidden"}`
+
+## 6. Add two sites, with the key
+
 ```bash
-# with a key: add a live site and a dead one
+# a live site and a dead one
 curl -s -X POST $API_URL/sites -H "x-api-key: $API_KEY" -d '{"url": "https://www.google.com"}'
 curl -s -X POST $API_URL/sites -H "x-api-key: $API_KEY" -d '{"url": "https://this-site-does-not-exist.invalid"}'
 curl -s $API_URL/sites -H "x-api-key: $API_KEY"
 ```
 
 !!! checkpoint "Checkpoint: two sites in the table"
-    - `/health` → `{"ok": true, "instance_age_seconds": ..., "invocations_on_this_instance": 1}`
-    - `/sites` without a key → `{"message":"Forbidden"}`
-    - The last command lists **2 sites**, both with `"status": "UNKNOWN"` (nobody has checked them yet: that's stage 2).
+    Each `POST` answers with the new site and its `id`. The last command lists **2 sites**, both with `"status": "UNKNOWN"`: in the full Uptime Monitor, a checker would update it. We don't build that today.
 
     **Doesn't match?** `Forbidden` even with the key → `API_KEY` is empty, run `source scripts/env.sh`. Right after a deploy the key can take ~30 seconds to start working: wait and try again.
 
-## 6. Too many calls: the gateway says 429
+## 7. Look inside the table
+
+The API stored the sites in DynamoDB. Let's read the table directly, without the API:
+
+```bash
+aws dynamodb scan --table-name $TABLE_NAME \
+  --query 'Items[].[id.S, url.S, status.S]' --output table
+```
+
+That was a **scan**: it reads every item in the table. Now fetch **one** item by its key, the way DynamoDB likes best:
+
+```bash
+ID=$(aws dynamodb scan --table-name $TABLE_NAME --query 'Items[0].id.S' --output text)
+aws dynamodb get-item --table-name $TABLE_NAME --key "{\"id\": {\"S\": \"$ID\"}}"
+```
+
+!!! checkpoint "Checkpoint: the same 2 sites, then 1"
+    - The scan prints a small table with your 2 sites: `id`, `url`, `UNKNOWN`.
+    - `get-item` prints one item. Each value is wrapped with its type, like `{"S": "https://..."}` (`S` = string).
+
+    **Doesn't match?** `ResourceNotFoundException` → `TABLE_NAME` is empty, run `source scripts/env.sh`.
+
+!!! question "Scan or get-item?"
+    `get-item` goes straight to one item by its key, and costs the same with 2 sites or 2 million. A scan reads **everything**, so it gets slower and more expensive as the table grows.
+    Our `GET /sites` uses a scan (see Decision 3). Fine for a workshop, not for a million sites.
+
+Want to see it in the console? **DynamoDB → Tables → your `uptime-monitor-SitesTable-…` → Explore table items**. Look, don't edit.
+
+## 8. Read the logs
+
+Every call that reached the function left a few lines in **CloudWatch Logs**. Read them from the terminal:
+
+```bash
+sam logs -n ApiFunction --stack-name uptime-monitor --start-time '30min ago'
+```
+
+Look for the lines that start with `REPORT`. Lambda writes one after every run:
+
+```text
+REPORT RequestId: 1f2e...  Duration: 9.81 ms  Billed Duration: 10 ms  Memory Size: 256 MB  Max Memory Used: 82 MB
+```
+
+!!! checkpoint "Checkpoint: one REPORT line per call"
+    - One `REPORT` line for every call that reached the function.
+    - The **first** one also has `Init Duration: ...`: that's the cold start from step 4, measured by AWS.
+
+    **Doesn't match?** Nothing printed → widen the window: `--start-time '2h ago'`. Logs can take a few seconds to show up.
+
+!!! question "Count the REPORT lines"
+    You made more calls than there are `REPORT` lines. Which calls are missing, and why?
+    (The `403`s from step 5: API Gateway stopped them, so the function never ran, wrote nothing, and cost nothing.)
+
+## 9. Change the code, deploy again
+
+Let's give every new site the time it was added. Open `src/api/app.py` and find this line in `add_site`:
+
+```python
+    item = {"id": str(uuid.uuid4())[:8], "url": url, "status": "UNKNOWN"}
+```
+
+Change it to:
+
+```python
+    item = {"id": str(uuid.uuid4())[:8], "url": url, "status": "UNKNOWN",
+            "added_at": time.strftime("%Y-%m-%d %H:%M:%S")}
+```
+
+Save the file, then build and deploy again:
+
+```bash
+sam build -t templates/01-api.yaml
+sam deploy
+```
+
+!!! question "Before you type `y`: what's in the changeset this time?"
+    Only **one** resource is modified: `ApiFunction`. We changed code, not wiring, so the gateway, the table and the key stay as they are.
+
+Confirm with `y`, then add a site and list them all:
+
+```bash
+curl -s -X POST $API_URL/sites -H "x-api-key: $API_KEY" -d '{"url": "https://aws.amazon.com"}'
+curl -s $API_URL/sites -H "x-api-key: $API_KEY"
+```
+
+!!! checkpoint "Checkpoint: the new site has `added_at`, the old ones don't"
+    3 sites. Only the new one has `"added_at": "..."`.
+
+    **Doesn't match?** No `added_at` anywhere → the file wasn't saved, or `sam build` didn't run before `sam deploy`. Save, then run both again.
+
+!!! question "Why didn't the table complain?"
+    DynamoDB has no fixed columns, only the key (`id`) is required. Items in the same table can have different fields, so old items keep their shape and new ones get the extra field.
+    The other side: nothing stops a typo like `aded_at` either. The code is responsible for the shape of the data.
+
+Run `scripts/cold-start.sh` once more. Call 1 is slow again: **new code means new environments**, so every deploy brings cold starts with it.
+
+## 10. Too many calls: the gateway says 429
 
 The usage plan on our key allows **5 requests per second, with bursts of up to 10**.
 Let's send 40 at once and see who stops us:
@@ -191,9 +295,10 @@ for i in $(seq 40); do curl -s -o /dev/null -w "%{http_code}\n" $API_URL/sites -
 1. The client gets a `403`. Did you pay for Lambda? Why?
 2. The key leaked to GitHub. What's the damage? What would you change in the architecture so it hurts less?
 3. Why does API Gateway give up after 29 seconds, and what does that say about the kind of work that fits behind an API?
+4. You deployed new code and the next request was slow. Why?
 
 !!! abstract "🗺️ Zoom out: what we just built"
-    A user (curl) can now add and list sites, through a front door that checks **who** is calling and **how much**.
-    But nobody is checking whether the sites are actually alive. That needs code that runs **without** a user asking. On to stage 2.
+    A user (curl) can add and list sites, through a front door that checks **who** is calling and **how much**. The data sits in a table with no server to run, and we changed the code without touching anything else.
+    Nothing here runs, or costs, while nobody is calling.
 
-➡️ [On to stage 2](2-events.md)
+➡️ [Clean up](cleanup.md): don't skip it.

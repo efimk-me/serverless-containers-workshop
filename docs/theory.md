@@ -1,4 +1,4 @@
-# Part A: Theory <span class="time-badge">20 min</span>
+# Part A: Theory <span class="time-badge">25 min</span>
 
 !!! tip "Presenting in class?"
     This part also exists as a slide deck: [**Open the slides**](slides/index.html){ target=_blank }. Press **F** for full screen, **S** for speaker notes, and add `?print-pdf` to the URL to export a PDF.
@@ -11,13 +11,13 @@ New word? Every term is explained the first time it appears, and they're all col
 ## 0. "Serverless" doesn't mean no servers
 
 There are servers. **You just never see them, patch them, or pay for them while they sit idle.**
-You hand AWS your code (or your container) and say *when* to run it. AWS finds a machine, runs it, and bills you for the time it actually ran.
+You hand AWS your code and say *when* to run it. AWS finds a machine, runs it, and bills you for the time it actually ran.
 
 !!! example "Think of it as: four ways to get around"
     | | 🏠🚗 Owning a car | 🔑🚗 Leasing a car | ⏱️🚙 Renting by the hour | 🚕 Taking a taxi |
     |---|---|---|---|---|
     | **The deal** | You buy, insure, park and fix it. You pay even when it sits in the garage | No buying, but you still fuel, service and park it. Same bill, driven or not | The rental company services it. You drive, and pay for the hours you keep it | Pay per ride. No ride, no bill |
-    | **In AWS** | Your own servers, in your own data center | **EC2**: AWS owns the machine, you run it | **Managed services**: ECS Fargate, RDS | **Serverless**: Lambda, API Gateway, DynamoDB |
+    | **In AWS** | Your own servers, in your own data center | **EC2**: AWS owns the machine, you run it | **Managed services**: for example RDS, a managed database | **Serverless**: Lambda, API Gateway, DynamoDB |
     | **You handle** | Hardware, OS & patches, scaling, idle time | OS & patches, scaling, idle time | Scaling, idle time | Just your code |
 
 ### The three pillars of serverless
@@ -34,45 +34,20 @@ Missing a pillar? Then it's *managed*, but not *serverless*. RDS, for example, i
 
 ### Meet the services
 
-Five services you'll meet today. Each gets its own section below.
+Three services you'll meet today. Each gets its own section below.
 
 | Service | In one line | Think of it as |
 |---|---|---|
 | **API Gateway** | The public front door of your API. Checks who's calling and how much, then hands the request to your code | A building's reception desk |
 | **DynamoDB** | A serverless database. Stores and fetches items by key in milliseconds, with no database server to run | A huge shared spreadsheet, looked up by ID |
-| **EventBridge** | Runs code on a schedule, and carries "something happened" messages from one part of the system to another | An alarm clock plus a radio station |
-| **ECS (with Fargate)** | Runs your containers on AWS. With Fargate, AWS brings the machines too | A kitchen that heats your ready meals |
 | **Lambda** | Runs your code only when something triggers it: a request, a schedule, an event. Nothing runs in between | A taxi: you pay per ride |
-
-## 1. The spectrum: how much control do you want to buy?
-
-```mermaid
-flowchart LR
-    A["EC2<br/>you manage: OS, patches,<br/>scaling, capacity"] --> B["ECS on EC2<br/>you manage: the servers<br/>under the containers"]
-    B --> C["ECS Fargate<br/>you manage: the image<br/>and the task size"]
-    C --> D["Lambda<br/>you manage: the function code"]
-    style A fill:#ffebee
-    style D fill:#e8f5e9
-```
-
-As you move right:
-
-- **Less operational work.** No servers, no patching, no capacity planning.
-- **Less control.** Limits on run time, memory, networking and the runtime environment.
-- **A different pricing model.** You pay for actual use, not for the time a server is on.
-
-| | EC2 | ECS on EC2 | ECS Fargate | Lambda |
-|---|---|---|---|---|
-| **Think of it as** | Leasing a car | Leasing a fleet | Renting a car by the hour | A taxi, pay per ride |
-
-There is no "right" end. There is a fit between the spectrum and **the nature of the work**.
 
 !!! stop "Stop. Your turn"
     Your side project gets 20 visitors a day. Taxi (Lambda) or a leased car (EC2)? And what if it got 2,000 visitors every second, all day?
 
 ---
 
-## 2. Lambda
+## 1. Lambda
 
 **The idea:** an event comes in, a function runs, a result goes out. AWS manages everything else.
 You choose what **triggers** the function (an HTTP request, a timer, a file upload, a message). Between triggers nothing runs, and you pay nothing.
@@ -95,7 +70,7 @@ You choose what **triggers** the function (an HTTP request, a timer, a file uplo
 
 | Limit | Value | Why it matters |
 |---|---|---|
-| Max run time | **30 minutes** (it was 15 until November 2026) | Longer work? Break it up, or move to a container (stage 3) |
+| Max run time | **30 minutes** (it was 15 until November 2026) | Longer work? Break it into steps, or run it on compute with no time limit |
 | Memory | 128MB to 10GB | Memory also buys CPU, proportionally |
 | Request size | 6MB | Large files go through S3, not through the function |
 | Cost when idle | **$0** | You pay per request and per millisecond the code runs |
@@ -129,7 +104,7 @@ sequenceDiagram
 
 ---
 
-## 3. API Gateway
+## 2. API Gateway
 
 **The idea:** the front door. It checks who's calling and how much, and only then runs your code.
 
@@ -156,79 +131,28 @@ sequenceDiagram
 
 ---
 
-## 4. EventBridge
+## 3. DynamoDB
 
-The service has two faces:
+**The idea:** a database with no server to run. You store **items** in a **table**, and every item has a **key**. Give DynamoDB the key, and you get the item back in milliseconds, whether the table holds 2 items or 2 billion.
 
-=== "Scheduler: by time"
+!!! example "Think of it as"
+    A huge shared spreadsheet where you can only jump to a row by its ID. Jumping is instant. Reading every row to find something is slow, and you pay for every row you read.
 
-    `rate(5 minutes)` or `cron(0 8 * * ? *)` with a time zone.
-    An **alarm clock** for your code. Replaces the cron job that used to live on a server and die with it.
-
-=== "Event Bus: by event"
-
-    A component announces a fact ("a site went down"). Rules decide who gets it.
-    Like a **radio station**: it broadcasts, and **doesn't know who's tuned in.** You can add a new listener without touching it.
-
-```mermaid
-flowchart LR
-    P[checker] -->|"SiteDown"| B{{event bus}}
-    B -->|rule: SiteDown| N[notifier]
-    B -->|rule: SiteDown| T[create ticket]
-    B -->|rule: everything| A[archive / analytics]
-```
-
-!!! stop "Stop. Your turn"
-    Why not just call the notifier directly from the checker? What do you gain with the bus, and what do you lose?
-
----
-
-## 5. Containers: image, Dockerfile, ECR
-
-A container packages your code with everything it needs (runtime, libraries, settings), so it runs the same everywhere.
-
-| Concept | Think of it as | In one sentence |
+| Concept | What it is | In our table |
 |---|---|---|
-| **Dockerfile** | The recipe | Instructions for building the image. Each instruction adds a layer |
-| **Image** | A frozen ready meal | Code + libraries + runtime, sealed. Built from layers |
-| **Container** | The meal heating up | A running copy of an image. An isolated process |
-| **Registry (ECR)** | The supermarket freezer | Where images are stored. Like GitHub, but for images |
-| **Tag / Digest** | A label / a fingerprint | `v1` is a label you can move to other content. `sha256:...` is the content itself and never changes |
+| **Table** | A collection of items | `sites` |
+| **Item** | One record, a set of fields | One website |
+| **Key** | The field that identifies an item. The only field every item must have | `id` |
+| **get-item** | Fetch one item by its key. Fast and cheap at any size | "Give me site `a1b2c3d4`" |
+| **Scan** | Read the whole table. Gets slower and pricier as the table grows | "List all sites" |
 
-**The architectural idea:** build once, run anywhere.
-The same image runs on a laptop, on Fargate, on Kubernetes, and even on Lambda (container images up to 10GB).
-The image is the unit of packaging. **Where** it runs is a separate decision.
+- **No fixed columns.** Apart from the key, items in the same table can have different fields.
+- **No JOINs, no ad-hoc queries.** You decide up front how you'll look data up, and choose the key for it.
+- **Two ways to pay:** *provisioned* (you reserve reads and writes per second; a small amount is free forever) or *on-demand* (pay per request, scales on its own).
 
 !!! stop "Stop. Your turn"
-    You changed one line in `report.py` and rebuilt. Which layers does Docker build again, and which does it reuse?
+    The app now needs "all sites that are DOWN". The only key is `id`. What does that request cost as the table grows, and what would you change?
 
 ---
 
-## 6. ECS and Fargate
-
-**ECS** is the AWS service that runs containers for you. **Fargate** means AWS also supplies the machines underneath.
-
-| Concept | What it is |
-|---|---|
-| **Cluster** | A named group for your containers. On Fargate it has no servers you can see |
-| **Task definition** | The **order form**: which image, how much CPU and memory, settings (env vars), permissions (IAM role), where logs go |
-| **Task** | One run of that order. Runs until the program exits (our report) |
-| **Service** | "Always keep N copies running", like a shop that always keeps 2 cashiers open (web servers) |
-| **Launch type** | **Fargate**: AWS supplies the machines. **EC2**: you do, and pay less under steady load |
-
-**Fargate has no run-time limit**, goes up to 16 vCPU and 120GB memory, and you pay per second for the CPU and memory you allocate.
-There is no free tier, but our one-minute run costs a fraction of a cent.
-
-!!! stop "Stop. Your turn"
-    The monthly report takes 40 minutes and runs once a month. Fargate task, Fargate service, or EC2? Why?
-
----
-
-## 7. The four questions we'll keep asking
-
-1. **What triggers the code?** A user, a clock, or an event?
-2. **How long does it run?** Milliseconds, minutes, or forever?
-3. **What does the traffic look like?** Spiky, sparse, or steady and high?
-4. **Who pays for idle time?** You, or AWS?
-
-➡️ [On to stage 1](stages/1-api.md)
+➡️ [On to the hands-on part](hands-on.md)
